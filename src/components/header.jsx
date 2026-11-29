@@ -9,6 +9,7 @@ export const tools = [
   ["notation.html", "Swaralipi Editor", "Write and export Hindustani classical notation."],
   ["tabla.html", "Tabla Taal Engine", "Practice with a tabla rhythm and metronome."],
   ["zitar.html", "Zitar Tone Reference", "Browse Gretex GT-15FX amplifier presets."],
+  ["attendance.html", "Student Attendance", "Class attendance tracker for Tanmoy Flute Classes."],
 ];
 
 export const links = [

@@ -10,6 +10,7 @@ const entries = {
   tabla: "tabla.html",
   zitar: "zitar.html",
   sheet: "sheet.html",
+  attendance: "attendance.html",
   tablaStandalone: "tabla-taal-engine/index.html",
 };
 

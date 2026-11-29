@@ -1,0 +1,768 @@
+/* ==========================================================================
+   Tanmoy Flute Classes — Student Attendance Page
+   Design System: Dark Charcoal + Muted Gold Accents
+   Typography: Cormorant Garamond (headings) + Manrope (UI/body)
+   ========================================================================== */
+
+body.attendance-page {
+  overflow-x: hidden;
+}
+
+.attendance-main {
+  padding: 2.25rem 0 4.5rem;
+}
+
+.attendance-shell {
+  width: min(940px, calc(100% - 2rem));
+  margin: 0 auto;
+}
+
+/* ── Website Heading ("Tanmoy Flute Classes") ────────────────────────────── */
+.attendance-hero {
+  text-align: center;
+  margin-bottom: 2.35rem;
+}
+
+.attendance-brand-title {
+  font-family: "Cormorant Garamond", "Cormorant Garamond Variable", Georgia, serif !important;
+  font-size: clamp(2.35rem, 5.2vw, 3.85rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--tool-text-primary, #f8f1e5);
+  margin: 0;
+}
+
+.attendance-brand-title span {
+  font-family: inherit !important;
+  color: var(--tool-gold, #d8a85d);
+}
+
+.attendance-flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin: 0.9rem auto 0;
+  width: min(240px, 60%);
+}
+
+.flourish-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(216, 168, 93, 0.72),
+    transparent
+  );
+}
+
+.flourish-diamond {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: var(--tool-gold, #d8a85d);
+  box-shadow: 0 0 10px rgba(216, 168, 93, 0.5);
+  flex-shrink: 0;
+}
+
+/* ── Attendance Heading Bar (No Subtitle Below) ──────────────────────────── */
+.attendance-heading-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.attendance-heading-group {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.attendance-heading-accent {
+  width: 4px;
+  height: 2rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f4d9a9 0%, #d8a85d 100%);
+  box-shadow: 0 0 12px rgba(216, 168, 93, 0.35);
+  flex-shrink: 0;
+}
+
+.attendance-heading-group h2 {
+  font-family: "Cormorant Garamond", "Cormorant Garamond Variable", Georgia, serif !important;
+  font-size: clamp(1.85rem, 3.2vw, 2.4rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--tool-text-primary, #f8f1e5);
+  margin: 0;
+}
+
+.attendance-signout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.82rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--tool-text-secondary, #c4ccd0);
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: color 200ms ease, border-color 200ms ease, background 200ms ease;
+  flex-shrink: 0;
+}
+
+.attendance-signout-btn:hover {
+  color: var(--tool-gold-bright, #f4d9a9);
+  border-color: rgba(216, 168, 93, 0.45);
+  background: rgba(216, 168, 93, 0.1);
+}
+
+/* ── Search & Add Candidate Toolbar ──────────────────────────────────────── */
+.attendance-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.35rem;
+}
+
+.attendance-search-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.attendance-search-icon {
+  position: absolute;
+  left: 0.95rem;
+  color: var(--tool-text-muted, #8a959b);
+  pointer-events: none;
+}
+
+.attendance-search-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 2.4rem 0.65rem 2.55rem;
+  border-radius: 14px;
+  border: 1px solid rgba(216, 168, 93, 0.28);
+  background: rgba(11, 18, 24, 0.86);
+  color: var(--tool-text-primary, #f8f1e5);
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 0.95rem;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.04);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.attendance-search-input::placeholder {
+  color: var(--tool-text-muted, #8a959b);
+}
+
+.attendance-search-input:focus {
+  outline: none;
+  border-color: var(--tool-gold, #d8a85d);
+  box-shadow: 0 0 0 2px rgba(216, 168, 93, 0.22);
+}
+
+.attendance-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.attendance-search-clear {
+  position: absolute;
+  right: 0.55rem;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--tool-text-muted, #8a959b);
+  background: transparent;
+  transition: color 180ms ease, background 180ms ease;
+}
+
+.attendance-search-clear:hover {
+  color: var(--tool-text-primary, #f8f1e5);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.attendance-add-btn {
+  min-height: 46px;
+  padding: 0.65rem 1.15rem;
+  border-radius: 14px;
+  border: 1px solid rgba(216, 168, 93, 0.72);
+  background: rgba(216, 168, 93, 0.08);
+  color: var(--tool-gold-bright, #f4d9a9);
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 0.92rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+
+.attendance-add-btn:hover {
+  background: rgba(216, 168, 93, 0.18);
+  border-color: var(--tool-gold-bright, #f4d9a9);
+  transform: translateY(-1px);
+}
+
+/* ── Compact Add Candidate Form ──────────────────────────────────────────── */
+.add-candidate-form {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  border: 1px solid rgba(216, 168, 93, 0.34);
+  background: linear-gradient(155deg, rgba(16, 26, 33, 0.94), rgba(8, 15, 21, 0.96));
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+}
+
+.add-form-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.add-candidate-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(5, 9, 13, 0.72);
+  color: var(--tool-text-primary, #f8f1e5);
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 0.95rem;
+}
+
+.add-candidate-input:focus {
+  outline: none;
+  border-color: var(--tool-gold, #d8a85d);
+  box-shadow: 0 0 0 2px rgba(216, 168, 93, 0.2);
+}
+
+.add-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.add-submit-btn,
+.dialog-confirm-btn,
+.attendance-retry-btn {
+  min-height: 44px;
+  padding: 0.6rem 1.15rem;
+  border-radius: 12px;
+  border: 1px solid var(--tool-gold, #d8a85d);
+  background: linear-gradient(135deg, #d8a85d, #e4bc7a);
+  color: #070e13;
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.add-submit-btn:hover:not(:disabled),
+.dialog-confirm-btn:hover:not(:disabled),
+.attendance-retry-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.add-cancel-btn,
+.dialog-cancel-btn {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--tool-text-secondary, #c4ccd0);
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.add-cancel-btn:hover:not(:disabled),
+.dialog-cancel-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--tool-text-primary, #f8f1e5);
+}
+
+.attendance-inline-error {
+  margin: 0.65rem 0 0;
+  color: #fca5a5;
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+/* ── Candidate Grid & Cards ──────────────────────────────────────────────── */
+.candidate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.candidate-card {
+  padding: 1.2rem 1.25rem 1.25rem;
+  border-radius: 18px;
+  border: 1px solid rgba(216, 168, 93, 0.3);
+  background: linear-gradient(155deg, rgba(16, 26, 33, 0.92), rgba(7, 13, 18, 0.96));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34), inset 0 1px rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  transition: border-color 220ms ease, transform 220ms ease;
+}
+
+.candidate-card:hover {
+  border-color: rgba(216, 168, 93, 0.48);
+}
+
+.candidate-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.candidate-name {
+  font-family: "Cormorant Garamond", "Cormorant Garamond Variable", Georgia, serif !important;
+  font-size: clamp(1.32rem, 2.2vw, 1.55rem);
+  font-weight: 600;
+  line-height: 1.18;
+  color: var(--tool-text-primary, #f8f1e5);
+  margin: 0;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.candidate-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.candidate-renew-btn,
+.candidate-delete-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, transform 220ms ease;
+}
+
+.candidate-renew-btn {
+  color: var(--tool-gold, #d8a85d);
+  background: rgba(216, 168, 93, 0.08);
+  border: 1px solid rgba(216, 168, 93, 0.28);
+}
+
+.candidate-renew-btn:hover:not(:disabled) {
+  color: var(--tool-gold-bright, #f4d9a9);
+  background: rgba(216, 168, 93, 0.18);
+  border-color: rgba(216, 168, 93, 0.58);
+  transform: rotate(35deg);
+}
+
+.candidate-delete-btn {
+  color: #e47b7b;
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(228, 123, 123, 0.28);
+}
+
+.candidate-delete-btn:hover:not(:disabled) {
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.2);
+  border-color: rgba(248, 113, 113, 0.58);
+  transform: translateY(-1px);
+}
+
+.candidate-renew-btn:disabled,
+.candidate-delete-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ── Four Horizontal Attendance Slots ────────────────────────────────────── */
+.attendance-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: auto;
+}
+
+.attendance-slot {
+  min-height: 52px;
+  width: 100%;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #ffffff;
+  transition: transform 160ms ease, box-shadow 180ms ease, filter 180ms ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.attendance-slot.is-pending {
+  background: linear-gradient(155deg, #2563eb 0%, #1d4ed8 100%);
+  border: 1px solid rgba(96, 165, 250, 0.5);
+  box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28), inset 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.attendance-slot.is-pending:hover:not(:disabled) {
+  filter: brightness(1.09);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.36);
+}
+
+.attendance-slot.is-pending:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.attendance-slot.is-pending.is-saving {
+  opacity: 0.82;
+  cursor: wait;
+}
+
+.attendance-slot.is-completed {
+  background: linear-gradient(155deg, #16a34a 0%, #15803d 100%);
+  border: 1px solid rgba(74, 222, 128, 0.52);
+  box-shadow: 0 6px 16px rgba(21, 128, 61, 0.28), inset 0 1px rgba(255, 255, 255, 0.18);
+  cursor: default;
+}
+
+.spin-icon {
+  animation: attendance-spin 0.85s linear infinite;
+}
+
+@keyframes attendance-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Auth, Setup & Empty States ──────────────────────────────────────────── */
+.attendance-auth-card,
+.attendance-state-card {
+  padding: 2.1rem 1.5rem;
+  border-radius: 20px;
+  border: 1px solid rgba(216, 168, 93, 0.28);
+  background: linear-gradient(155deg, rgba(14, 23, 30, 0.92), rgba(7, 13, 18, 0.96));
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.state-icon {
+  color: var(--tool-gold, #d8a85d);
+}
+
+.attendance-auth-card h3,
+.attendance-state-card h3 {
+  font-family: "Cormorant Garamond", "Cormorant Garamond Variable", Georgia, serif !important;
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--tool-text-primary, #f8f1e5);
+  margin: 0;
+}
+
+.attendance-auth-card p,
+.attendance-state-card p {
+  max-width: 48ch;
+  margin: 0;
+  color: var(--tool-text-secondary, #c4ccd0);
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.attendance-state-card code {
+  color: var(--tool-gold-bright, #f4d9a9);
+  background: rgba(216, 168, 93, 0.12);
+  padding: 0.12rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.85em;
+}
+
+.google-signin-host {
+  margin-top: 0.4rem;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-loading-hint,
+.attendance-empty-msg {
+  color: var(--tool-text-muted, #8a959b) !important;
+  font-size: 0.88rem !important;
+}
+
+/* ── Loading Skeleton ────────────────────────────────────────────────────── */
+.candidate-skeleton .skeleton-line {
+  width: 52%;
+  height: 1.25rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  animation: attendance-pulse 1.3s ease-in-out infinite;
+}
+
+.candidate-skeleton .skeleton-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.candidate-skeleton .skeleton-slots span {
+  height: 52px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  animation: attendance-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes attendance-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+/* ── Renewal Confirmation Dialog ─────────────────────────────────────────── */
+.attendance-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 320;
+  background: rgba(2, 6, 9, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.attendance-dialog-content {
+  position: fixed;
+  z-index: 321;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border-radius: 20px;
+  border: 1px solid rgba(216, 168, 93, 0.38);
+  background: linear-gradient(155deg, #0d1820, #070e14);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6);
+  color: var(--tool-text-primary, #f8f1e5);
+}
+
+.attendance-dialog-title {
+  font-family: "Cormorant Garamond", "Cormorant Garamond Variable", Georgia, serif !important;
+  font-size: 1.65rem;
+  font-weight: 600;
+  margin: 0 0 0.65rem;
+  color: var(--tool-text-primary, #f8f1e5);
+}
+
+.attendance-dialog-desc {
+  margin: 0;
+  color: var(--tool-text-secondary, #c4ccd0);
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 0.92rem;
+  line-height: 1.58;
+}
+
+.attendance-dialog-desc strong {
+  color: var(--tool-gold-bright, #f4d9a9);
+}
+
+.attendance-dialog-content.is-destructive-dialog {
+  border-color: rgba(228, 123, 123, 0.4);
+}
+
+.dialog-delete-btn {
+  min-height: 44px;
+  padding: 0.6rem 1.15rem;
+  border-radius: 12px;
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  background: linear-gradient(135deg, rgba(185, 28, 28, 0.92), rgba(153, 27, 27, 0.96));
+  color: #fff5f5;
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.dialog-delete-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.dialog-delete-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.attendance-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 1.35rem;
+}
+
+/* ── Toast Feedback ──────────────────────────────────────────────────────── */
+.attendance-toast {
+  position: fixed;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  z-index: 400;
+  max-width: min(92vw, 380px);
+  padding: 0.82rem 1.05rem;
+  border-radius: 14px;
+  border: 1px solid rgba(216, 168, 93, 0.42);
+  background: rgba(10, 20, 26, 0.96);
+  color: var(--tool-text-primary, #f8f1e5);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 0.88rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.attendance-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.attendance-toast.is-error {
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+
+/* ── Responsive Layout ───────────────────────────────────────────────────── */
+@media (max-width: 720px) {
+  .attendance-main {
+    padding: 1.6rem 0 3.5rem;
+  }
+
+  .attendance-hero {
+    margin-bottom: 1.75rem;
+  }
+
+  .candidate-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .attendance-shell {
+    width: calc(100% - 1.5rem);
+  }
+
+  .attendance-toolbar {
+    gap: 0.55rem;
+  }
+
+  .attendance-add-btn {
+    padding: 0.65rem 0.95rem;
+  }
+
+  .add-form-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .add-form-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .candidate-card {
+    padding: 1.05rem;
+    border-radius: 16px;
+  }
+
+  .attendance-slots {
+    gap: 0.5rem;
+  }
+
+  .attendance-slot {
+    min-height: 48px;
+    border-radius: 11px;
+    font-size: 0.98rem;
+  }
+
+  .attendance-dialog-content.is-destructive-dialog {
+  border-color: rgba(228, 123, 123, 0.4);
+}
+
+.dialog-delete-btn {
+  min-height: 44px;
+  padding: 0.6rem 1.15rem;
+  border-radius: 12px;
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  background: linear-gradient(135deg, rgba(185, 28, 28, 0.92), rgba(153, 27, 27, 0.96));
+  color: #fff5f5;
+  font-family: "Manrope", "Inter Variable", sans-serif !important;
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.dialog-delete-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.dialog-delete-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.attendance-dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .attendance-dialog-actions button {
+    width: 100%;
+  }
+
+  .attendance-toast {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin-icon,
+  .candidate-skeleton .skeleton-line,
+  .candidate-skeleton .skeleton-slots span {
+    animation: none;
+  }
+}

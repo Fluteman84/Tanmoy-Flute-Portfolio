@@ -1,17 +1,13 @@
-"name": "tanmoy-flute-portfolio",
-"private": true,
-"version": "0.0.1",
-"scripts": {
-  "dev": "vite",
-  "build": "vite build",
-  "preview": "vite preview",
-  "sync-server": "node server/sync-server.mjs",
-  <<<<<<< HEAD
-  {
-    "test": "node --test test/musicians-sheet.test.cjs test/tabla-timing.cjs test/attendance.test.cjs"
-=======
-    "test": "node --test test/musicians-sheet.test.cjs test/tabla-timing.cjs test/singing-trainer.mjs"
->>>>>>> b197c5b4dea0324afe5cf74d01c3cf80004b0e6b
+{
+  "name": "tanmoy-flute-portfolio",
+  "private": true,
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "sync-server": "node server/sync-server.mjs",
+    "test": "node --test test/musicians-sheet.test.cjs test/tabla-timing.cjs test/singing-trainer.mjs test/attendance.test.cjs"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5",

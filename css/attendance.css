@@ -9,7 +9,7 @@ body.attendance-page {
 }
 
 .attendance-main {
-  padding: 2.25rem 0 4.5rem;
+  padding: 0.65rem 0 3.5rem;
 }
 
 .attendance-shell {
@@ -20,15 +20,15 @@ body.attendance-page {
 /* ── Website Heading ("Tanmoy Flute Classes") ────────────────────────────── */
 .attendance-hero {
   text-align: center;
-  margin-bottom: 2.35rem;
+  margin-bottom: 0.9rem;
 }
 
 .attendance-brand-title {
   font-family: "Cormorant Garamond", "Cormorant Garamond Variable", Georgia, serif !important;
-  font-size: clamp(2.35rem, 5.2vw, 3.85rem);
+  font-size: clamp(1.4rem, 2.8vw, 1.95rem);
   font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.02em;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
   color: var(--tool-text-primary, #f8f1e5);
   margin: 0;
 }
@@ -43,8 +43,8 @@ body.attendance-page {
   align-items: center;
   justify-content: center;
   gap: 0.7rem;
-  margin: 0.9rem auto 0;
-  width: min(240px, 60%);
+  margin: 0.35rem auto 0;
+  width: min(200px, 50%);
 }
 
 .flourish-line {
@@ -73,19 +73,19 @@ body.attendance-page {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0.75rem;
 }
 
 .attendance-heading-group {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.65rem;
   min-width: 0;
 }
 
 .attendance-heading-accent {
   width: 4px;
-  height: 2rem;
+  height: 1.35rem;
   border-radius: 999px;
   background: linear-gradient(180deg, #f4d9a9 0%, #d8a85d 100%);
   box-shadow: 0 0 12px rgba(216, 168, 93, 0.35);
@@ -94,10 +94,10 @@ body.attendance-page {
 
 .attendance-heading-group h2 {
   font-family: "Cormorant Garamond", "Cormorant Garamond Variable", Georgia, serif !important;
-  font-size: clamp(1.85rem, 3.2vw, 2.4rem);
+  font-size: clamp(1.2rem, 2.1vw, 1.55rem);
   font-weight: 600;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   color: var(--tool-text-primary, #f8f1e5);
   margin: 0;
 }
@@ -665,11 +665,11 @@ body.attendance-page {
 /* ── Responsive Layout ───────────────────────────────────────────────────── */
 @media (max-width: 720px) {
   .attendance-main {
-    padding: 1.6rem 0 3.5rem;
+    padding: 0.5rem 0 3rem;
   }
 
   .attendance-hero {
-    margin-bottom: 1.75rem;
+    margin-bottom: 0.75rem;
   }
 
   .candidate-grid {

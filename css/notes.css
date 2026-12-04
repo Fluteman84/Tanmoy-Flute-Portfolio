@@ -1,1 +1,572 @@
 .notes-page{min-height:100vh;background:radial-gradient(circle at 84% 10%,rgba(216,168,93,.16),transparent 25%),radial-gradient(circle at 14% 62%,rgba(130,187,204,.1),transparent 26%),linear-gradient(180deg,#05090d 0%,#0a151a 52%,#05090d 100%)}.notes-back-link{color:var(--text-secondary);border:1px solid var(--border-soft);border-radius:999px;padding:.65rem 1rem;transition:color var(--transition),border-color var(--transition),background var(--transition)}.notes-back-link:hover{color:var(--accent-bright);border-color:rgba(216,168,93,.45);background:rgba(216,168,93,.1)}.notes-main{padding:1.75rem 0 4rem}.notes-hero{text-align:center;margin-bottom:3.25rem}.notes-hero .eyebrow{margin-bottom:.8rem}.notes-hero h1,.control-heading h2,.notation-heading h2{font-family:"Cormorant Garamond",serif;margin:0}.notes-hero h1{font-size:clamp(3rem,6vw,5.6rem);line-height:.92}.notes-hero h1 span{color:var(--accent);display:block}.notes-subtitle{margin:1.2rem 0 0;color:var(--text-secondary);font-size:1.05rem}.palta-workspace{display:grid;gap:2.5rem}.formula-area{width:min(100%,780px);margin:0 auto}.control-heading h2{font-size:clamp(2rem,4vw,3.2rem)}.formula-controls{display:grid;grid-template-columns:minmax(130px,.3fr) 1fr;gap:.75rem;margin-top:1.25rem}.palta-select,.formula-input{min-height:58px;border:1px solid rgba(216,168,93,.35);border-radius:18px;padding:0 1rem;color:var(--text-primary);background:rgba(255,255,255,.06);box-shadow:0 12px 32px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.05)}.palta-select{color-scheme:dark;color:var(--accent-bright);font-weight:700;cursor:pointer;background:linear-gradient(135deg,rgba(216,168,93,.2),rgba(9,19,25,.94));border-color:rgba(216,168,93,.65);box-shadow:0 0 0 1px rgba(216,168,93,.18),0 14px 30px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.1)}.palta-select:hover{background:linear-gradient(135deg,rgba(216,168,93,.3),rgba(12,25,32,.96));border-color:var(--accent)}.palta-select option{color:var(--text-primary);background:#10191f;font-weight:600}.formula-input{letter-spacing:.1em;font-family:"Cormorant Garamond",serif;font-size:1.45rem}.palta-select:focus,.formula-input:focus{outline:2px solid rgba(216,168,93,.5);outline-offset:2px}.formula-help{margin:.85rem 0 0;color:var(--text-muted);font-size:.86rem}.formula-help code{color:var(--accent-bright)}.formula-error{min-height:1.3rem;margin:.6rem 0 0;color:#f1a39b;font-size:.86rem}.action-row,.utility-row{display:flex;flex-wrap:wrap;gap:.75rem}.action-row{margin-top:1rem}.action-row .button{min-height:46px;padding:.7rem 1.1rem}.output-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}.notation-panel{min-height:410px;padding:clamp(1.25rem,3vw,2.2rem);border:1px solid rgba(216,168,93,.3);border-radius:38px;background:linear-gradient(150deg,rgba(255,255,255,.08),rgba(9,19,25,.7));box-shadow:var(--shadow-soft),inset 0 1px rgba(255,255,255,.07)}.notation-heading{display:flex;justify-content:space-between;align-items:start;gap:1rem;padding-bottom:1.2rem;border-bottom:1px solid rgba(255,255,255,.1)}.panel-kicker{margin:0 0 .3rem;color:var(--accent);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase}.notation-heading h2{font-size:clamp(2rem,4vw,3rem)}.panel-copy,.utility-button{color:var(--accent-bright);border:1px solid rgba(216,168,93,.32);border-radius:999px;background:rgba(216,168,93,.08);transition:transform var(--transition),background var(--transition)}.panel-copy{padding:.55rem .8rem;font-size:.78rem}.panel-copy:hover,.utility-button:hover{transform:translateY(-2px);background:rgba(216,168,93,.18)}.notation-output{display:grid;gap:.75rem;padding-top:1.35rem}.notation-row{display:grid;grid-template-columns:2rem 1fr auto;gap:.7rem;align-items:center;padding:.8rem 0;border-bottom:1px solid rgba(255,255,255,.07)}.notation-row:last-child{border-bottom:0}.row-number{color:var(--accent);font-size:.76rem;font-weight:800}.row-notes{margin:0;color:var(--text-primary);font-family:"Cormorant Garamond",serif;font-size:clamp(1.15rem,2vw,1.55rem);line-height:1.25;letter-spacing:.05em;word-spacing:.25em}.copy-row{opacity:0;color:var(--text-muted);font-size:.72rem;padding:.35rem;transition:opacity var(--transition),color var(--transition)}.notation-row:hover .copy-row,.copy-row:focus-visible{opacity:1}.copy-row:hover{color:var(--accent-bright)}.empty-output{color:var(--text-muted);margin:0;padding:3.3rem 0;text-align:center}.utility-row{justify-content:center}.utility-button{padding:.75rem 1.15rem}.utility-reset{color:var(--text-secondary);border-color:var(--border-soft);background:rgba(255,255,255,.05)}.palta-toast{position:fixed;right:1.2rem;bottom:1.2rem;z-index:120;opacity:0;transform:translateY(12px);padding:.85rem 1rem;border:1px solid rgba(216,168,93,.35);border-radius:14px;color:var(--text-primary);background:rgba(10,20,26,.96);box-shadow:var(--shadow-soft);transition:opacity 240ms ease,transform 240ms ease;pointer-events:none}.palta-toast.is-visible{opacity:1;transform:translateY(0)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:760px){.notes-main{padding:3.5rem 0 4rem}.notes-hero{text-align:left;margin-bottom:2.2rem}.formula-controls,.output-grid{grid-template-columns:1fr}.notation-panel{min-height:0;border-radius:28px}.copy-row{opacity:1}}@media(max-width:440px){.notes-back-link{font-size:.82rem;padding:.55rem .75rem}.formula-input{font-size:1.2rem}.action-row .button,.utility-button{width:100%}.notation-heading{align-items:center}.panel-copy{font-size:.7rem}.row-notes{font-size:1.08rem}}
+
+
+/* Mobile Responsiveness (<= 768px) — Palta Generator (notes.html) */
+@media (max-width: 768px) {
+  body.palta-page .container {
+    width: min(var(--container), calc(100% - 1.5rem));
+  }
+
+  body.palta-page .notes-main {
+    padding: 0.65rem 0 calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.palta-page .notes-hero {
+    text-align: left;
+    margin-bottom: 0.65rem;
+  }
+
+  body.palta-page .notes-hero h1 {
+    font-size: clamp(2rem, 8vw, 2.75rem);
+    line-height: 0.96;
+  }
+
+  body.palta-page .palta-workspace {
+    gap: 0.75rem;
+  }
+
+  body.palta-page .formula-area {
+    width: 100%;
+  }
+
+  body.palta-page .control-heading h2 {
+    font-size: 1.15rem;
+    line-height: 1.15;
+  }
+
+  body.palta-page .formula-controls {
+    grid-template-columns: minmax(104px, 0.36fr) minmax(0, 1fr);
+    gap: 0.5rem;
+    margin-top: 0.45rem;
+    align-items: stretch;
+  }
+
+  body.palta-page .palta-select,
+  body.palta-page .formula-input {
+    min-height: 44px;
+    border-radius: 13px;
+  }
+
+  body.palta-page .palta-select {
+    padding: 0 0.6rem;
+    font-size: 0.84rem;
+  }
+
+  body.palta-page .formula-input {
+    min-width: 0;
+    padding: 0 0.75rem;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  body.palta-page .formula-help {
+    margin: 0.4rem 0 0;
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  body.palta-page .formula-error {
+    min-height: 0;
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.3;
+  }
+
+  body.palta-page .formula-error:not(:empty) {
+    margin-top: 0.35rem;
+  }
+
+  body.palta-page .output-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  body.palta-page .notation-panel {
+    min-height: 0;
+    padding: 0.9rem 0.95rem;
+    border-radius: 22px;
+  }
+
+  body.palta-page .notation-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.65rem;
+  }
+
+  body.palta-page .panel-kicker {
+    margin: 0 0 0.15rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.2em;
+  }
+
+  body.palta-page .notation-heading h2 {
+    font-size: clamp(1.5rem, 5.5vw, 1.85rem);
+    line-height: 1.05;
+  }
+
+  body.palta-page .panel-copy {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  body.palta-page .notation-output {
+    gap: 0.15rem;
+    padding-top: 0.45rem;
+  }
+
+  body.palta-page .notation-row {
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    gap: 0.45rem;
+    padding: 0.55rem 0.4rem;
+    margin-inline: -0.4rem;
+    border-radius: 10px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(216, 168, 93, 0.16);
+    transition: background 180ms ease;
+  }
+
+  body.palta-page .notation-row:active,
+  body.palta-page .notation-row.is-copied {
+    background: rgba(216, 168, 93, 0.12);
+  }
+
+  body.palta-page .row-number {
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.palta-page .row-notes {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    word-spacing: normal;
+    font-size: clamp(0.84rem, 3.6vw, 1rem);
+    line-height: 1.3;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  body.palta-page .copy-row {
+    opacity: 1;
+    padding: 4px 8px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--accent-bright);
+    border: 1px solid rgba(216, 168, 93, 0.25);
+    border-radius: 999px;
+    background: rgba(216, 168, 93, 0.06);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  body.palta-page .empty-output {
+    padding: 1.75rem 0.5rem;
+    font-size: 0.88rem;
+  }
+
+  body.palta-page .utility-row {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 95;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
+    background: rgba(6, 11, 16, 0.97);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(216, 168, 93, 0.24);
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.52);
+  }
+
+  body.palta-page .utility-button {
+    width: 100%;
+    min-height: 40px;
+    padding: 0.45rem 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  body.palta-page .panel-copy:disabled,
+  body.palta-page .utility-button:disabled {
+    opacity: 0.45;
+    transform: none;
+    cursor: not-allowed;
+  }
+
+  body.palta-page .palta-toast {
+    left: 50%;
+    right: auto;
+    bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 10px);
+    padding: 0.55rem 1rem;
+    font-size: 0.84rem;
+    white-space: nowrap;
+    max-width: calc(100vw - 2rem);
+  }
+
+  body.palta-page .palta-toast.is-visible {
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (max-width: 359px) {
+  body.palta-page .notes-main {
+    padding-top: 0.45rem;
+  }
+
+  body.palta-page .notes-hero {
+    margin-bottom: 0.45rem;
+  }
+
+  body.palta-page .palta-workspace {
+    gap: 0.55rem;
+  }
+
+  body.palta-page .formula-controls {
+    grid-template-columns: minmax(92px, 0.36fr) minmax(0, 1fr);
+  }
+
+  body.palta-page .palta-select {
+    font-size: 0.8rem;
+  }
+
+  body.palta-page .formula-input {
+    padding: 0 0.6rem;
+    font-size: 0.92rem;
+    letter-spacing: 0.02em;
+  }
+
+  body.palta-page .notation-panel {
+    padding: 0.75rem 0.8rem;
+  }
+
+  body.palta-page .notation-row {
+    padding: 0.45rem 0.35rem;
+    margin-inline: -0.35rem;
+  }
+
+  body.palta-page .row-notes {
+    font-size: 0.78rem;
+  }
+
+  body.palta-page .utility-button {
+    font-size: 0.72rem;
+  }
+}
+
+
+/* Shared input wrapper for optional desktop info popover */
+body.palta-page .formula-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+body.palta-page .formula-input-wrap .formula-input {
+  width: 100%;
+}
+
+body.palta-page .palta-info-wrap {
+  display: none;
+}
+
+/* Desktop Single-Viewport Workstation (min-width: 1024px) */
+@media (min-width: 1024px) {
+  body.palta-page #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.palta-page #workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.palta-page .notes-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 0 0 16px;
+  }
+
+  body.palta-page .notes-hero {
+    margin: 0;
+    padding: 14px 0 10px;
+    text-align: left;
+  }
+
+  body.palta-page .notes-hero h1 {
+    font-size: clamp(1.5rem, 1.8vw, 1.75rem);
+    line-height: 1.1;
+  }
+
+  body.palta-page .notes-hero h1 span {
+    display: inline;
+    margin-left: 0.25em;
+  }
+
+  body.palta-page .palta-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 14px 12px;
+  }
+
+  body.palta-page .formula-area {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    margin: 0;
+  }
+
+  body.palta-page .control-heading,
+  body.palta-page .formula-help {
+    display: none;
+  }
+
+  body.palta-page .formula-controls {
+    display: grid;
+    grid-template-columns: 136px minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 0;
+    align-items: center;
+  }
+
+  body.palta-page .palta-select,
+  body.palta-page .formula-input {
+    min-height: 44px;
+    height: 44px;
+    border-radius: 13px;
+  }
+
+  body.palta-page .palta-select {
+    padding: 0 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  body.palta-page .formula-input-wrap .formula-input {
+    padding: 0 2.5rem 0 0.9rem;
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.palta-page .formula-input::placeholder {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    opacity: 0.8;
+  }
+
+  body.palta-page .palta-info-wrap {
+    display: inline-flex;
+    align-items: center;
+    position: absolute;
+    right: 0.45rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+  }
+
+  body.palta-page .palta-info-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid transparent;
+    transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
+  }
+
+  body.palta-page .palta-info-btn:hover,
+  body.palta-page .palta-info-wrap[data-open="true"] .palta-info-btn {
+    color: var(--accent-bright);
+    background: rgba(216, 168, 93, 0.14);
+    border-color: rgba(216, 168, 93, 0.35);
+  }
+
+  body.palta-page .palta-info-popover {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    width: max-content;
+    max-width: 340px;
+    padding: 0.65rem 0.85rem;
+    border-radius: 12px;
+    border: 1px solid rgba(216, 168, 93, 0.32);
+    background: rgba(8, 18, 24, 0.98);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 160ms ease, transform 160ms ease, visibility 160ms ease;
+    pointer-events: none;
+  }
+
+  body.palta-page .palta-info-popover code {
+    color: var(--accent-bright);
+  }
+
+  body.palta-page .palta-info-wrap:hover .palta-info-popover,
+  body.palta-page .palta-info-btn:focus-visible + .palta-info-popover,
+  body.palta-page .palta-info-wrap[data-open="true"] .palta-info-popover {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  body.palta-page .formula-error {
+    min-height: 0;
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  body.palta-page .formula-error:not(:empty) {
+    margin-top: 0.35rem;
+  }
+
+  body.palta-page .utility-row {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  body.palta-page .utility-button {
+    min-height: 44px;
+    height: 44px;
+    padding: 0 1rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  body.palta-page .output-grid {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  body.palta-page .notation-panel {
+    min-height: 0;
+    padding: 12px 18px 14px;
+    border-radius: 24px;
+  }
+
+  body.palta-page .notation-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 0 10px;
+  }
+
+  body.palta-page .notation-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  body.palta-page .notation-title-group h2 {
+    order: 1;
+    font-size: 1.6rem;
+    line-height: 1.05;
+  }
+
+  body.palta-page .notation-title-group .panel-kicker {
+    order: 2;
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: capitalize;
+  }
+
+  body.palta-page .notation-title-group .panel-kicker::before {
+    content: "•";
+    margin-right: 0.45rem;
+    color: var(--text-muted);
+  }
+
+  body.palta-page .panel-copy {
+    padding: 6px 12px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  body.palta-page .notation-output {
+    gap: 2px;
+    padding-top: 8px;
+  }
+
+  body.palta-page .notation-row {
+    grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+    gap: 0.65rem;
+    padding: 7px 12px;
+    margin-inline: -12px;
+    border-radius: 10px;
+    transition: background 160ms ease;
+  }
+
+  body.palta-page .notation-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  body.palta-page .row-number {
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  body.palta-page .row-notes {
+    font-size: 15px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+  }
+
+  body.palta-page .panel-copy:disabled,
+  body.palta-page .utility-button:disabled {
+    opacity: 0.45;
+    transform: none;
+    cursor: not-allowed;
+  }
+}

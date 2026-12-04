@@ -5,7 +5,7 @@ import { Button } from "./ui/button";
 
 export const tools = [
   ["singing.html", "Sargam Singing Trainer", "Follow a singer’s pitch and practice each phrase in sargam."],
-  ["sheet.html", "Musician's Sheet", "Multi-instrument song reference and live performance sync."],
+  ["sheet.html", "Musician's Sheet", "View song sheets formatted for Drums, Guitar, Bass, and Main Artist."],
   ["notes.html", "Palta Generator", "Generate Aroha and Avaroha practice patterns."],
   ["notation.html", "Swaralipi Editor", "Write and export Hindustani classical notation."],
   ["tabla.html", "Tabla Taal Engine", "Practice with a tabla rhythm and metronome."],
@@ -44,7 +44,7 @@ function ToolsMenu() {
   );
 }
 
-export function Header({ toolPage = false }) {
+export function Header({ toolPage = false, centerSlot = null }) {
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -67,6 +67,7 @@ export function Header({ toolPage = false }) {
     }}>
       <div className={`site-frame header-inner ${toolPage ? "nav-shell" : ""}`}>
         <Wordmark href={toolPage ? "index.html" : "#top"} />
+        {centerSlot}
         {toolPage ? (
           <>
             <nav className="header-actions tool-desktop-nav" aria-label="Main navigation">

@@ -1,0 +1,216 @@
+{
+  "id": "great-are-you-lord",
+  "metadata": {
+    "title": "Great Are You Lord",
+    "artist": "Demonstration Artist (Placeholder)",
+    "key": "C Major",
+    "bpm": 120,
+    "timeSignature": "4/4",
+    "duration": "4:16",
+    "notes": "Placeholder demonstration data for format testing — not an official transcription."
+  },
+  "sections": {
+    "prelude": {
+      "name": "Prelude",
+      "type": "instrumental",
+      "musicians": {
+        "drums": {
+          "instructions": [
+            "Soft hi-hat 8th pulse",
+            "Light kick on beats 1 and 3",
+            "Gentle cymbal swell into Verse 1"
+          ]
+        },
+        "guitar": {
+          "chords": ["C", "G", "Am", "F"],
+          "notes": "Warm open acoustic voicings; let chords ring."
+        },
+        "bass": {
+          "chords": ["C", "G", "Am", "F"],
+          "notes": "Sustained root notes on downbeats."
+        },
+        "mainArtist": {
+          "isInstrumental": true,
+          "notes": "Instrumental opening before Verse 1."
+        }
+      }
+    },
+    "verse-1": {
+      "name": "Verse 1",
+      "type": "verse",
+      "musicians": {
+        "drums": {
+          "instructions": [
+            "Cross-stick on beat 4",
+            "Keep dynamics low and steady"
+          ]
+        },
+        "guitar": {
+          "chords": ["C", "G", "Am", "F"],
+          "notes": "Light, steady rhythmic strumming."
+        },
+        "bass": {
+          "chords": ["C", "G", "Am", "F"],
+          "notes": "Warm root support with soft attack."
+        },
+        "mainArtist": {
+          "lyrics": [
+            "Placeholder lyric line one — dawn breaks across the quiet room",
+            "Placeholder lyric line two — gentle melodies begin to rise",
+            "Placeholder lyric line three — steady harmony carries every phrase",
+            "Placeholder lyric line four — Great are You, Lord (demo refrain)"
+          ],
+          "notes": "Intimate, unhurried vocal phrasing."
+        }
+      }
+    },
+    "interlude": {
+      "name": "Interlude",
+      "type": "instrumental",
+      "musicians": {
+        "drums": {
+          "instructions": [
+            "Subtle tom build across the phrase",
+            "Soft crash entering the next verse"
+          ]
+        },
+        "guitar": {
+          "chords": ["C", "F", "G"],
+          "notes": "Open suspended voicings."
+        },
+        "bass": {
+          "chords": ["C", "F", "G"],
+          "notes": "Drive motion forward into the next section."
+        },
+        "mainArtist": {
+          "isInstrumental": true,
+          "notes": "Instrumental transition between verses."
+        }
+      }
+    },
+    "verse-2": {
+      "name": "Verse 2",
+      "type": "verse",
+      "musicians": {
+        "drums": {
+          "instructions": [
+            "Full snare on beats 2 and 4",
+            "Open hi-hat accent on upbeats"
+          ]
+        },
+        "guitar": {
+          "chords": ["C", "G", "Am", "F"],
+          "notes": "Full dynamic strumming pattern."
+        },
+        "bass": {
+          "chords": ["C", "G", "Am", "F"],
+          "notes": "Steady 8th-note groove locking with kick drum."
+        },
+        "mainArtist": {
+          "lyrics": [
+            "Placeholder lyric line five — rhythm opens into wider warmth",
+            "Placeholder lyric line six — voices gather on the second verse",
+            "Placeholder lyric line seven — clear breath supports the rising line",
+            "Placeholder lyric line eight — singing through the demo chorus phrase"
+          ],
+          "notes": "Full, expressive vocal projection."
+        }
+      }
+    },
+    "verse-3": {
+      "name": "Verse 3",
+      "type": "verse",
+      "musicians": {
+        "drums": {
+          "instructions": [
+            "Driving kick pulse with ride cymbal bell",
+            "Dynamic peak for final return"
+          ]
+        },
+        "guitar": {
+          "chords": ["F", "G", "Am", "Em"],
+          "notes": "Wide strummed chords at peak intensity."
+        },
+        "bass": {
+          "chords": ["F", "G", "Am", "Em"],
+          "notes": "Syncopated root-and-fifth support."
+        },
+        "mainArtist": {
+          "lyrics": [
+            "Placeholder lyric line nine — highest energy of the arrangement",
+            "Placeholder lyric line ten — lifting over the full ensemble",
+            "Placeholder lyric line eleven — holding the cadence before the return",
+            "Placeholder lyric line twelve — Great are You, Lord (demo climax)"
+          ],
+          "notes": "Peak dynamic intensity."
+        }
+      }
+    },
+    "outro": {
+      "name": "Outro",
+      "type": "instrumental",
+      "musicians": {
+        "drums": {
+          "instructions": [
+            "Decrescendo into soft cymbal wash",
+            "Final hit on beat 1"
+          ]
+        },
+        "guitar": {
+          "chords": ["C", "G", "Am", "F", "C"],
+          "notes": "Slowing arpeggio; let final C chord ring out."
+        },
+        "bass": {
+          "chords": ["C", "G", "Am", "F", "C"],
+          "notes": "Sustained root notes fading naturally on final C."
+        },
+        "mainArtist": {
+          "isInstrumental": true,
+          "notes": "Instrumental outro with gentle fade."
+        }
+      }
+    }
+  },
+  "arrangement": [
+    {
+      "occurrenceId": "occ-01",
+      "sectionId": "prelude"
+    },
+    {
+      "occurrenceId": "occ-02",
+      "sectionId": "verse-1"
+    },
+    {
+      "occurrenceId": "occ-03",
+      "sectionId": "interlude"
+    },
+    {
+      "occurrenceId": "occ-04",
+      "sectionId": "verse-2"
+    },
+    {
+      "occurrenceId": "occ-05",
+      "sectionId": "verse-1",
+      "displayName": "Verse 1 Repeat",
+      "isRepeat": true
+    },
+    {
+      "occurrenceId": "occ-06",
+      "sectionId": "interlude"
+    },
+    {
+      "occurrenceId": "occ-07",
+      "sectionId": "verse-3"
+    },
+    {
+      "occurrenceId": "occ-08",
+      "sectionId": "verse-1",
+      "displayName": "Verse 1 Repeat",
+      "isRepeat": true
+    },
+    {
+      "occurrenceId": "occ-09",
+      "sectionId": "outro"
+    }
+  ]
+}

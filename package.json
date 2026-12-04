@@ -6,7 +6,6 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "sync-server": "node server/sync-server.mjs",
     "test": "node --test test/musicians-sheet.test.cjs test/tabla-timing.cjs test/singing-trainer.mjs test/attendance.test.cjs"
   },
   "dependencies": {

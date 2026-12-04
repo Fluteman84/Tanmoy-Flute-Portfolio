@@ -19,7 +19,6 @@ export function ZitarWorkspace() {
         <section className="zitar-hero">
           <div className="container">
             <h1 className="zitar-title">Zitar <span>Tone Reference</span></h1>
-            <p className="zitar-subtitle">Explore and recreate your favourite Zitar tones using your amplifier.</p>
           </div>
         </section>
 

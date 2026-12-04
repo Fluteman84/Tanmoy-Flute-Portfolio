@@ -3,468 +3,349 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-// Load songs JSON
-const songsPath = path.join(__dirname, "../data/musician-sheets.json");
-const rawData = JSON.parse(fs.readFileSync(songsPath, "utf-8"));
-const greatAreYouLord = rawData.songs.find((s) => s.id === "great-are-you-lord");
-const monsoonMelody = rawData.songs.find((s) => s.id === "monsoon-melody-fusion");
+const ROOT = path.join(__dirname, "..");
+const INDEX_PATH = path.join(ROOT, "public/musicians-sheet/song-index.json");
+const SAMPLE_SONG_PATH = path.join(ROOT, "public/musicians-sheet/songs/great-are-you-lord.json");
 
-// Helper implementations mirroring song-parser for node environment test
-function calculateBarTiming(timeSignature, bpm) {
-  const numerator = Number(timeSignature?.numerator) || 4;
-  const denominator = Number(timeSignature?.denominator) || 4;
-  const pulseUnit = timeSignature?.pulseUnit || "quarter";
-  const tempo = Number(bpm) || 120;
-
-  if (denominator === 8 && numerator % 3 === 0 && pulseUnit === "dotted-quarter") {
-    const compoundPulses = numerator / 3;
-    const msPerPulse = 60000 / tempo;
-    const msPerBeat = msPerPulse / 3;
-    const barDurationMs = compoundPulses * msPerPulse;
-    return { msPerBeat, beatsPerBar: numerator, barDurationMs, compoundPulses, msPerPulse };
+let parserPromise;
+function loadParser() {
+  if (!parserPromise) {
+    parserPromise = import("../src/lib/song-parser.js");
   }
-
-  const msPerBeat = (60000 / tempo) * (4 / denominator);
-  const barDurationMs = numerator * msPerBeat;
-  return { msPerBeat, beatsPerBar: numerator, barDurationMs };
+  return parserPromise;
 }
 
-function resolveSongTimeline(song, options = {}) {
-  const { expandRepeats = true } = options;
-  const songBpm = song.metadata.bpm || 120;
-  const defaultMeter = song.metadata.timeSignature || { numerator: 4, denominator: 4, pulseUnit: "quarter" };
+test("1 & 4. Song index and individual song JSON files load and validate", async () => {
+  const { parseSongIndex, parseSongDocument, resolveSongFilePath } = await loadParser();
 
-  let cumulativeMs = 0;
-  let cumulativeBars = 0;
+  assert.ok(fs.existsSync(INDEX_PATH), "song-index.json must exist in public/musicians-sheet/");
+  const rawIndex = JSON.parse(fs.readFileSync(INDEX_PATH, "utf8"));
+  const index = parseSongIndex(rawIndex);
 
-  const occurrences = song.occurrences.map((occurrence, index) => {
-    const canonicalId = occurrence.isRepeat && occurrence.repeatOf
-      ? occurrence.repeatOf
-      : occurrence.sectionId;
+  assert.ok(index.songs.length >= 1, "song-index.json must list at least one song");
+  const entry = index.songs.find((s) => s.id === "great-are-you-lord");
+  assert.ok(entry, "Great Are You Lord entry exists in song-index.json");
+  assert.equal(entry.file, "songs/great-are-you-lord.json");
+  assert.equal(resolveSongFilePath(entry.file), "./musicians-sheet/songs/great-are-you-lord.json");
 
-    const canonical = song.canonicalSections[canonicalId];
-    assert.ok(canonical, `Section ${canonicalId} must exist`);
+  // Ensure index does not store lyrics or chords
+  assert.equal(entry.lyrics, undefined);
+  assert.equal(entry.chords, undefined);
 
-    const sectionBpm = occurrence.bpm || songBpm;
-    const sectionMeter = occurrence.timeSignature || defaultMeter;
-    const bars = occurrence.bars ?? null;
+  const songJsonPath = path.join(ROOT, "public/musicians-sheet", entry.file);
+  assert.ok(fs.existsSync(songJsonPath), "Referenced song JSON file must exist");
 
-    const timing = calculateBarTiming(sectionMeter, sectionBpm);
-    const durationMs = bars !== null ? bars * timing.barDurationMs : 0;
-    const startMs = cumulativeMs;
-    const endMs = bars !== null ? cumulativeMs + durationMs : null;
-    const startBar = cumulativeBars + 1;
-    const endBar = bars !== null ? cumulativeBars + bars : null;
+  const rawSong = JSON.parse(fs.readFileSync(songJsonPath, "utf8"));
+  const parsed = parseSongDocument(rawSong);
+  assert.equal(parsed.id, "great-are-you-lord");
+  assert.equal(parsed.occurrences.length, 9, "Great Are You Lord must contain 9 chronological occurrences");
+});
 
-    if (bars !== null) {
-      cumulativeMs += durationMs;
-      cumulativeBars += bars;
-    }
-
-    const drums = canonical.musicianData.drums;
-    const guitar = canonical.musicianData.guitar;
-    const bass = canonical.musicianData.bass;
-    const artist = canonical.musicianData.mainArtist;
-
-    let artistLyrics = "";
-    if (artist.isInstrumental) {
-      artistLyrics = "";
-    } else if (occurrence.isRepeat && !expandRepeats) {
-      artistLyrics = `[Repeat lyrics of ${canonical.name}]`;
-    } else {
-      artistLyrics = artist.lyrics;
-    }
-
-    return {
-      occurrenceId: occurrence.occurrenceId,
-      sectionId: occurrence.sectionId,
-      canonicalId,
-      displayName: occurrence.displayName,
-      isRepeat: Boolean(occurrence.isRepeat),
-      repeatOf: occurrence.repeatOf || null,
-      bars,
-      bpm: sectionBpm,
-      timeSignature: sectionMeter,
-      startMs,
-      endMs,
-      durationMs,
-      startBar,
-      endBar,
-      barDurationMs: timing.barDurationMs,
-      msPerBeat: timing.msPerBeat,
-      beatsPerBar: timing.beatsPerBar,
-      index,
-      views: {
-        drums: {
-          heading: occurrence.displayName,
-          bars,
-          notes: drums.notes,
-          cues: drums.cues || []
-        },
-        guitar: {
-          heading: occurrence.displayName,
-          bars,
-          chords: guitar.chords,
-          notes: guitar.notes
-        },
-        bass: {
-          heading: occurrence.displayName,
-          bars,
-          rootNotes: bass.rootNotes,
-          progression: bass.progression,
-          notes: bass.notes
-        },
-        "main-artist": {
-          heading: occurrence.displayName,
-          bars,
-          isInstrumental: Boolean(artist.isInstrumental),
-          cue: artist.cue,
-          lyrics: artistLyrics
-        }
-      }
-    };
-  });
-
-  return {
-    songId: song.id,
-    metadata: song.metadata,
-    occurrences,
-    totalDurationMs: cumulativeMs,
-    totalBars: cumulativeBars
-  };
-}
-
-// -------------------------------------------------------------
-// TEST A: Song Structure
-// -------------------------------------------------------------
-test("Test A: Song Structure - all 9 occurrences appear in exact chronological order", () => {
-  assert.ok(greatAreYouLord, "Great Are You Lord song exists in data");
-  assert.equal(greatAreYouLord.occurrences.length, 9, "Must contain exactly 9 section occurrences");
-
-  const expectedOrder = [
-    { name: "Prelude", isRepeat: false, bars: 4 },
-    { name: "Verse 1", isRepeat: false, bars: 8 },
-    { name: "Interlude", isRepeat: false, bars: 4 },
-    { name: "Verse 2", isRepeat: false, bars: 8 },
-    { name: "Verse 1 Repeat", isRepeat: true, bars: 8 },
-    { name: "Interlude", isRepeat: false, bars: 4 },
-    { name: "Verse 3", isRepeat: false, bars: 8 },
-    { name: "Verse 1 Repeat", isRepeat: true, bars: 8 },
-    { name: "Outro", isRepeat: false, bars: 4 }
+test("2 & 3. Search filters accurately by song title and artist", async () => {
+  const { filterSongIndex } = await loadParser();
+  const sampleCatalog = [
+    { id: "great-are-you-lord", title: "Great Are You Lord", artist: "Demonstration Artist (Placeholder)", file: "songs/great-are-you-lord.json" },
+    { id: "river-song", title: "Midnight River", artist: "Tanmoy Ensemble", file: "songs/river-song.json" },
   ];
 
-  greatAreYouLord.occurrences.forEach((occ, idx) => {
-    assert.equal(occ.displayName, expectedOrder[idx].name, `Occurrence ${idx} matches expected name`);
-    assert.equal(occ.isRepeat, expectedOrder[idx].isRepeat, `Occurrence ${idx} matches repeat status`);
-    assert.equal(occ.bars, expectedOrder[idx].bars, `Occurrence ${idx} matches bar count`);
-    assert.ok(occ.occurrenceId, `Occurrence ${idx} has a stable occurrence ID`);
-  });
+  // Search by title
+  assert.equal(filterSongIndex(sampleCatalog, "great").length, 1);
+  assert.equal(filterSongIndex(sampleCatalog, "LORD")[0].id, "great-are-you-lord");
+
+  // Search by artist
+  assert.equal(filterSongIndex(sampleCatalog, "tanmoy").length, 1);
+  assert.equal(filterSongIndex(sampleCatalog, "Placeholder")[0].id, "great-are-you-lord");
+
+  // Empty query returns all; unmatched query returns empty array gracefully
+  assert.equal(filterSongIndex(sampleCatalog, "   ").length, 2);
+  assert.deepEqual(filterSongIndex(sampleCatalog, "nonexistent-song-xyz"), []);
 });
 
-// -------------------------------------------------------------
-// TEST B: Musician Switching & View Isolation
-// -------------------------------------------------------------
-test("Test B: Musician Switching - correct content, sequence, and isolation across formats", () => {
-  const timeline = resolveSongTimeline(greatAreYouLord);
+test("5. Song metadata is parsed completely and preserves optional fields", async () => {
+  const { parseSongDocument } = await loadParser();
+  const rawSong = JSON.parse(fs.readFileSync(SAMPLE_SONG_PATH, "utf8"));
+  const parsed = parseSongDocument(rawSong);
 
-  timeline.occurrences.forEach((occ) => {
-    // Drums view must not contain lyrics or guitar chords
-    assert.ok(occ.views.drums.heading, "Drums has heading");
-    assert.strictEqual(occ.views.drums.chords, undefined, "Drums must NOT have guitar chords");
-    assert.strictEqual(occ.views.drums.lyrics, undefined, "Drums must NOT have lyrics");
-
-    // Guitar view must have chords
-    assert.ok(occ.views.guitar.chords, "Guitar has chords");
-    assert.strictEqual(occ.views.guitar.lyrics, undefined, "Guitar must NOT have lyrics");
-
-    // Bass view must have distinct bass model
-    assert.ok(occ.views.bass.rootNotes, "Bass has root notes");
-    assert.ok(occ.views.bass.progression, "Bass has chord progression");
-
-    // Main Artist view
-    const artist = occ.views["main-artist"];
-    if (artist.isInstrumental) {
-      assert.strictEqual(artist.lyrics, "", "Instrumental section has no lyrics");
-      assert.ok(artist.cue.includes("Instrumental"), "Cue indicates instrumental");
-    } else {
-      assert.ok(artist.lyrics.length > 0, "Vocal section has lyrics");
-    }
-  });
+  assert.equal(parsed.metadata.title, "Great Are You Lord");
+  assert.ok(parsed.metadata.artist.length > 0);
+  assert.equal(parsed.metadata.key, "C Major");
+  assert.equal(parsed.metadata.bpm, 120);
+  assert.equal(parsed.metadata.timeSignature, "4/4");
+  assert.equal(parsed.metadata.duration, "4:16");
+  assert.ok(/placeholder/i.test(parsed.metadata.notes), "Placeholder notice is present in metadata.notes");
 });
 
-// -------------------------------------------------------------
-// TEST C: Repeat Handling
-// -------------------------------------------------------------
-test("Test C: Repeat Handling - repeat occurrences reference original Verse 1 and expand lyrics", () => {
-  const timelineExpanded = resolveSongTimeline(greatAreYouLord, { expandRepeats: true });
-  const timelineRefOnly = resolveSongTimeline(greatAreYouLord, { expandRepeats: false });
+test("6, 7, 8 & 12. Drums, Guitar, and independent Bass formats render properly", async () => {
+  const { parseSongDocument } = await loadParser();
+  const rawSong = JSON.parse(fs.readFileSync(SAMPLE_SONG_PATH, "utf8"));
+  const parsed = parseSongDocument(rawSong);
 
-  // Occurrence 1 is Verse 1 (index 1)
-  const originalVerse1 = timelineExpanded.occurrences[1];
-  assert.equal(originalVerse1.canonicalId, "verse-1");
-  const originalLyrics = originalVerse1.views["main-artist"].lyrics;
-  assert.ok(originalLyrics.includes("You give life"), "Original lyrics present");
+  const verse1 = parsed.occurrences[1];
+  assert.equal(verse1.displayName, "Verse 1");
 
-  // Occurrence 4 is Verse 1 Repeat (index 4)
-  const repeat1 = timelineExpanded.occurrences[4];
-  assert.equal(repeat1.isRepeat, true);
-  assert.equal(repeat1.repeatOf, "verse-1");
-  assert.equal(repeat1.views["main-artist"].lyrics, originalLyrics, "Repeat 1 has expanded lyrics");
+  // Drums: instructions/notes only, zero lyrics or chords
+  assert.ok(verse1.views.drums.instructions.length > 0);
+  assert.equal(verse1.views.drums.chords, undefined);
+  assert.equal(verse1.views.drums.lyrics, undefined);
 
-  // Occurrence 7 is Verse 1 Repeat (index 7)
-  const repeat2 = timelineExpanded.occurrences[7];
-  assert.equal(repeat2.isRepeat, true);
-  assert.equal(repeat2.repeatOf, "verse-1");
-  assert.equal(repeat2.views["main-artist"].lyrics, originalLyrics, "Repeat 2 has expanded lyrics");
+  // Guitar: horizontal chords separated by em-dash
+  assert.equal(verse1.views.guitar.chords, "C — G — Am — F");
+  assert.equal(verse1.views.guitar.lyrics, undefined);
 
-  // In reference-only mode, repeats are summarized
-  const refRepeat1 = timelineRefOnly.occurrences[4];
-  assert.ok(refRepeat1.views["main-artist"].lyrics.includes("[Repeat lyrics"), "Ref mode displays reference tag");
-});
+  // Bass: independent from Guitar
+  assert.equal(verse1.views.bass.chords, "C — G — Am — F");
 
-// -------------------------------------------------------------
-// TEST D: Visual Beat Counter & Time Signatures
-// -------------------------------------------------------------
-test("Test D: Visual Beat Counter - 4/4, 3/4, 6/8 timing math", () => {
-  // 4/4 at 120 BPM -> 500ms per beat, 2000ms per bar
-  const timing44 = calculateBarTiming({ numerator: 4, denominator: 4, pulseUnit: "quarter" }, 120);
-  assert.equal(timing44.beatsPerBar, 4);
-  assert.equal(timing44.msPerBeat, 500);
-  assert.equal(timing44.barDurationMs, 2000);
-
-  // 3/4 at 120 BPM -> 500ms per beat, 1500ms per bar
-  const timing34 = calculateBarTiming({ numerator: 3, denominator: 4, pulseUnit: "quarter" }, 120);
-  assert.equal(timing34.beatsPerBar, 3);
-  assert.equal(timing34.msPerBeat, 500);
-  assert.equal(timing34.barDurationMs, 1500);
-
-  // 6/8 at 96 BPM compound pulse -> 625ms per dotted quarter, 2 pulses = 1250ms per bar, 208.33ms per 8th
-  const timing68 = calculateBarTiming({ numerator: 6, denominator: 8, pulseUnit: "dotted-quarter" }, 96);
-  assert.equal(timing68.beatsPerBar, 6);
-  assert.equal(timing68.barDurationMs, 1250);
-});
-
-// -------------------------------------------------------------
-// TEST E: Section Timing & Transitions
-// -------------------------------------------------------------
-test("Test E: Section Timing - bar counts and cumulative timeline positions", () => {
-  const timeline = resolveSongTimeline(greatAreYouLord);
-
-  // Total bars = 4 + 8 + 4 + 8 + 8 + 4 + 8 + 8 + 4 = 56 bars
-  assert.equal(timeline.totalBars, 56, "Total bars = 56");
-
-  // At 120 BPM, 4/4 = 2000 ms per bar
-  // Total duration = 56 * 2000 ms = 112,000 ms (1 minute 52 seconds)
-  assert.equal(timeline.totalDurationMs, 112000, "Total duration matches exact calculated ms");
-
-  // Check startMs and endMs sequence continuity
-  for (let i = 0; i < timeline.occurrences.length; i++) {
-    const occ = timeline.occurrences[i];
-    if (i > 0) {
-      assert.equal(occ.startMs, timeline.occurrences[i - 1].endMs, `Occurrence ${i} start matches prev end`);
-    } else {
-      assert.equal(occ.startMs, 0, "First occurrence starts at 0ms");
-    }
-  }
-});
-
-// -------------------------------------------------------------
-// TEST F: BPM Changes across sections
-// -------------------------------------------------------------
-test("Test F: Section-specific BPM changes (Monsoon Melody Fusion)", () => {
-  const timeline = resolveSongTimeline(monsoonMelody);
-  assert.ok(timeline, "Monsoon melody resolved");
-
-  // Section 1: Alap at 96 BPM
-  assert.equal(timeline.occurrences[0].bpm, 96);
-  // Section 3: Antara accelerates to 112 BPM
-  assert.equal(timeline.occurrences[2].bpm, 112);
-  // Section 5: Drut Jhala at 126 BPM
-  assert.equal(timeline.occurrences[4].bpm, 126);
-
-  // Bar durations change accordingly: higher BPM = shorter bar duration
-  assert.ok(
-    timeline.occurrences[4].barDurationMs < timeline.occurrences[0].barDurationMs,
-    "Fast section bar duration is shorter than slow section"
-  );
-});
-
-// -------------------------------------------------------------
-// TEST G: Multi-Device Synchronization State & Role Isolation
-// -------------------------------------------------------------
-test("Test G: Multi-Device Sync - Master authoritative state, Participant followers", () => {
-  // Simulated message bus between 1 Master and 3 Participants (Drums, Bass, Vocal)
-  const bus = [];
-  function createSimulatedDevice(role, format, id) {
-    return {
-      id,
-      role,
-      format,
-      state: { status: "stopped", scheduledStartTime: 0, pausePositionMs: 0 },
-      receive(msg) {
-        if (this.role === "participant" && msg.type === "playback_state") {
-          this.state = { ...msg.state };
-        }
+  // Verify Bass NEVER falls back to Guitar when Bass data differs or is empty
+  const independentSong = parseSongDocument({
+    id: "bass-independence-test",
+    metadata: { title: "Bass Independence", artist: "Tester" },
+    sections: {
+      intro: {
+        name: "Intro",
+        type: "instrumental",
+        musicians: {
+          guitar: { chords: ["C", "G", "Am", "F"] },
+          bass: {},
+        },
       },
-      broadcast(msg) {
-        if (this.role !== "master") {
-          throw new Error("Participants must not independently broadcast global playback state");
-        }
-        bus.forEach((dev) => dev.id !== this.id && dev.receive(msg));
-      }
-    };
-  }
-
-  const master = createSimulatedDevice("master", "guitar", "dev_master");
-  const pDrums = createSimulatedDevice("participant", "drums", "dev_drums");
-  const pBass = createSimulatedDevice("participant", "bass", "dev_bass");
-  const pVocal = createSimulatedDevice("participant", "main-artist", "dev_vocal");
-  bus.push(master, pDrums, pBass, pVocal);
-
-  // 1. Play with scheduled start timestamp
-  const now = 10000;
-  const countInMs = 2000; // 1 bar count-in at 120 bpm
-  master.state = { status: "playing", scheduledStartTime: now + countInMs, pausePositionMs: 0 };
-  master.broadcast({ type: "playback_state", state: master.state });
-
-  // Verify all participants received the exact scheduled start timestamp
-  assert.equal(pDrums.state.status, "playing");
-  assert.equal(pDrums.state.scheduledStartTime, 12000);
-  assert.equal(pBass.state.status, "playing");
-  assert.equal(pVocal.state.status, "playing");
-
-  // 2. Participants cannot alter playback state
-  assert.throws(
-    () => {
-      pDrums.broadcast({ type: "playback_state", state: { status: "paused" } });
+      verse: {
+        name: "Verse",
+        type: "verse",
+        musicians: {
+          guitar: { chords: ["D", "A"] },
+          bass: { chords: ["D", "F#", "G", "A"], rootNotes: ["D", "F#", "G", "A"] },
+        },
+      },
     },
-    /Participants must not independently broadcast/,
-    "Participant must be blocked from broadcasting playback state"
+    arrangement: [
+      { occurrenceId: "occ-1", sectionId: "intro" },
+      { occurrenceId: "occ-2", sectionId: "verse" },
+    ],
+  });
+
+  assert.equal(independentSong.occurrences[0].views.guitar.chords, "C — G — Am — F");
+  assert.equal(independentSong.occurrences[0].views.bass.chords, "", "Bass must NOT alias guitar chords when empty");
+  assert.equal(independentSong.occurrences[1].views.guitar.chords, "D — A");
+  assert.equal(independentSong.occurrences[1].views.bass.chords, "D — F# — G — A");
+  assert.equal(independentSong.occurrences[1].views.bass.rootNotes, "D — F# — G — A");
+});
+
+test("9, 10, 11 & 13. Chronological order, Main Artist lyrics, line breaks, and expanded repeats", async () => {
+  const { parseSongDocument } = await loadParser();
+  const rawSong = JSON.parse(fs.readFileSync(SAMPLE_SONG_PATH, "utf8"));
+  const parsed = parseSongDocument(rawSong);
+
+  const expectedOrder = [
+    { name: "Prelude", isRepeat: false, isInstrumental: true },
+    { name: "Verse 1", isRepeat: false, isInstrumental: false },
+    { name: "Interlude", isRepeat: false, isInstrumental: true },
+    { name: "Verse 2", isRepeat: false, isInstrumental: false },
+    { name: "Verse 1 Repeat", isRepeat: true, isInstrumental: false },
+    { name: "Interlude", isRepeat: false, isInstrumental: true },
+    { name: "Verse 3", isRepeat: false, isInstrumental: false },
+    { name: "Verse 1 Repeat", isRepeat: true, isInstrumental: false },
+    { name: "Outro", isRepeat: false, isInstrumental: true },
+  ];
+
+  assert.equal(parsed.occurrences.length, expectedOrder.length);
+
+  parsed.occurrences.forEach((occ, idx) => {
+    assert.equal(occ.displayName, expectedOrder[idx].name);
+    assert.equal(occ.isRepeat, expectedOrder[idx].isRepeat);
+    assert.equal(occ.views["main-artist"].isInstrumental, expectedOrder[idx].isInstrumental);
+  });
+
+  // Main Artist expands Verse 1 lyrics at both repeat occurrences
+  const verse1Lyrics = parsed.occurrences[1].views["main-artist"].lyrics;
+  assert.equal(verse1Lyrics.length, 4, "Preserves 4 distinct lyric lines");
+
+  assert.equal(parsed.occurrences[4].sectionId, "verse-1");
+  assert.deepEqual(parsed.occurrences[4].views["main-artist"].lyrics, verse1Lyrics);
+
+  assert.equal(parsed.occurrences[7].sectionId, "verse-1");
+  assert.deepEqual(parsed.occurrences[7].views["main-artist"].lyrics, verse1Lyrics);
+
+  // Multiline string lyrics also preserve line breaks
+  const stringLyricSong = parseSongDocument({
+    id: "line-break-test",
+    metadata: { title: "Line Break Song", artist: "Tester" },
+    sections: {
+      v1: {
+        name: "Verse 1",
+        type: "verse",
+        musicians: {
+          mainArtist: { lyrics: "First line\nSecond line\r\nThird line" },
+        },
+      },
+    },
+    arrangement: [{ occurrenceId: "o1", sectionId: "v1" }],
+  });
+  assert.deepEqual(stringLyricSong.occurrences[0].views["main-artist"].lyrics, [
+    "First line",
+    "Second line",
+    "Third line",
+  ]);
+});
+
+test("14 & 15. Missing content is handled gracefully and invalid JSON/schema errors clearly", async () => {
+  const { parseSongDocument, parseSongIndex, fetchJson } = await loadParser();
+
+  // Missing optional metadata & empty musician sections do not crash
+  const sparse = parseSongDocument({
+    id: "sparse",
+    metadata: { title: "Sparse Song" },
+    sections: {
+      s1: { name: "Section 1", type: "verse", musicians: {} },
+    },
+    arrangement: [{ occurrenceId: "o1", sectionId: "s1" }],
+  });
+  assert.equal(sparse.metadata.key, "");
+  assert.equal(sparse.metadata.bpm, null);
+  assert.deepEqual(sparse.occurrences[0].views.drums.instructions, []);
+  assert.equal(sparse.occurrences[0].views.guitar.chords, "");
+  assert.equal(sparse.occurrences[0].views.bass.chords, "");
+  assert.deepEqual(sparse.occurrences[0].views["main-artist"].lyrics, []);
+
+  // Invalid song-index.json throws clear error
+  assert.throws(() => parseSongIndex({}), /songs/);
+  assert.throws(
+    () => parseSongIndex({ songs: [{ id: "a", title: "A" }] }),
+    /must include "id", "title", and "file"/
   );
 
-  // 3. Master pauses
-  master.state = { status: "paused", scheduledStartTime: 0, pausePositionMs: 4500 };
-  master.broadcast({ type: "playback_state", state: master.state });
-  assert.equal(pBass.state.status, "paused");
-  assert.equal(pBass.state.pausePositionMs, 4500);
+  // Invalid song schemas throw useful errors
+  assert.throws(() => parseSongDocument(null), /JSON object/);
+  assert.throws(() => parseSongDocument({ metadata: {} }), /metadata\.title/);
+  assert.throws(
+    () => parseSongDocument({ metadata: { title: "X" }, sections: {}, arrangement: [] }),
+    /non-empty array/
+  );
+  assert.throws(
+    () =>
+      parseSongDocument({
+        metadata: { title: "X" },
+        sections: {},
+        arrangement: [{ occurrenceId: "occ-1", sectionId: "missing-sec" }],
+      }),
+    /missing-sec/
+  );
+  assert.throws(
+    () =>
+      parseSongDocument({
+        metadata: { title: "X" },
+        sections: { a: { name: "A" } },
+        arrangement: [
+          { occurrenceId: "dup", sectionId: "a" },
+          { occurrenceId: "dup", sectionId: "a" },
+        ],
+      }),
+    /Duplicate occurrenceId/
+  );
 
-  // 4. Master resumes
-  master.state = { status: "playing", scheduledStartTime: 15000 - 4500, pausePositionMs: 0 };
-  master.broadcast({ type: "playback_state", state: master.state });
-  assert.equal(pVocal.state.status, "playing");
-  assert.equal(pVocal.state.scheduledStartTime, 10500);
+  // fetchJson throws useful syntax/HTTP errors
+  const origFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => ({
+      ok: true,
+      text: async () => "{ broken json",
+    });
+    await assert.rejects(() => fetchJson("./broken.json"), /Invalid JSON syntax/);
 
-  // 5. Master stops
-  master.state = { status: "stopped", scheduledStartTime: 0, pausePositionMs: 0 };
-  master.broadcast({ type: "playback_state", state: master.state });
-  assert.equal(pDrums.state.status, "stopped");
-  assert.equal(pBass.state.status, "stopped");
-  assert.equal(pVocal.state.status, "stopped");
-});
-
-// -------------------------------------------------------------
-// TEST H: Network Failure and Reconnection State Recovery
-// -------------------------------------------------------------
-test("Test H: Network Failure - participant disconnects and recovers state upon reconnect", () => {
-  let masterState = {
-    status: "playing",
-    songId: "great-are-you-lord",
-    scheduledStartTime: 5000,
-    bpm: 120
-  };
-
-  const participant = {
-    connected: true,
-    status: "Connected",
-    state: null,
-    disconnect() {
-      this.connected = false;
-      this.status = "Reconnecting";
-    },
-    reconnect(currentMasterState) {
-      this.connected = true;
-      this.status = "Connected";
-      this.state = { ...currentMasterState };
-    }
-  };
-
-  // Initially connected and receiving state
-  participant.state = { ...masterState };
-  assert.equal(participant.status, "Connected");
-
-  // Participant loses network
-  participant.disconnect();
-  assert.equal(participant.connected, false);
-  assert.equal(participant.status, "Reconnecting");
-
-  // Master advances playback while participant is offline
-  masterState.status = "paused";
-  masterState.pausePositionMs = 8000;
-
-  // Participant reconnects and synchronizes latest state without jumping backward
-  participant.reconnect(masterState);
-  assert.equal(participant.connected, true);
-  assert.equal(participant.status, "Connected");
-  assert.equal(participant.state.status, "paused");
-  assert.equal(participant.state.pausePositionMs, 8000);
-});
-
-// -------------------------------------------------------------
-// TEST I: Manual Scrolling Independence and Return to Live
-// -------------------------------------------------------------
-test("Test I: Manual Scrolling - pauses auto-scroll locally, enables Return to Live, timeline untouched", () => {
-  const participantSession = {
-    isAutoScrollEnabled: true,
-    isManualScrollActive: false,
-    sharedTimelinePositionMs: 14000,
-    onUserScroll() {
-      this.isManualScrollActive = true;
-    },
-    returnToLive() {
-      this.isManualScrollActive = false;
-    }
-  };
-
-  assert.equal(participantSession.isManualScrollActive, false);
-  // User scrolls manually
-  participantSession.onUserScroll();
-  assert.equal(participantSession.isManualScrollActive, true, "Manual scroll detected");
-
-  // Shared timeline must remain unchanged
-  assert.equal(participantSession.sharedTimelinePositionMs, 14000, "Shared timeline unaffected");
-
-  // Clicking Return to Live restores auto-following
-  participantSession.returnToLive();
-  assert.equal(participantSession.isManualScrollActive, false, "Auto-scroll following restored");
-});
-
-// -------------------------------------------------------------
-// TEST J: Responsive Styles and Viewport Rules
-// -------------------------------------------------------------
-test("Test J: Responsive Testing - CSS includes mobile and tablet breakpoints", () => {
-  const cssPath = path.join(__dirname, "../css/musicians-sheet.css");
-  assert.ok(fs.existsSync(cssPath), "musicians-sheet.css exists");
-  const css = fs.readFileSync(cssPath, "utf-8");
-
-  // Verify responsive breakpoints
-  assert.ok(css.includes("@media (max-width: 980px)"), "Tablet/mobile 980px breakpoint exists");
-  assert.ok(css.includes("@media (max-width: 480px)"), "Mobile 480px breakpoint exists");
-  assert.ok(css.includes(".floating-beat-counter"), "Floating beat counter rule exists");
-  assert.ok(css.includes(".performance-mode-active"), "Performance mode rules exist");
-});
-
-// -------------------------------------------------------------
-// TEST K: Existing Website Regression Check
-// -------------------------------------------------------------
-test("Test K: Existing Website Regression - verify existing tools and pages are preserved", () => {
-  const root = path.join(__dirname, "..");
-  const expectedPages = ["index.html", "notes.html", "tabla.html", "zitar.html", "notation.html"];
-  for (const page of expectedPages) {
-    const fullPath = path.join(root, page);
-    assert.ok(fs.existsSync(fullPath), `Page ${page} must exist`);
-    const content = fs.readFileSync(fullPath, "utf-8");
-    assert.ok(content.includes("<div id=\"root\"></div>") || content.includes("<body"), `${page} contains expected root/body`);
+    globalThis.fetch = async () => ({
+      ok: false,
+      status: 404,
+      text: async () => "Not Found",
+    });
+    await assert.rejects(() => fetchJson("./missing.json"), /HTTP 404/);
+  } finally {
+    globalThis.fetch = origFetch;
   }
 });
 
+test("16 & 17. Compact single-shot Artist View layout, multi-column grid, Stage Mode, and mobile breakpoints", () => {
+  const cssPath = path.join(ROOT, "css/musicians-sheet.css");
+  const css = fs.readFileSync(cssPath, "utf8");
+  const workspaceCode = fs.readFileSync(path.join(ROOT, "src/tools/sheet-workspace.jsx"), "utf8");
 
+  // 52px merged header & sticky combined control ribbon
+  assert.ok(css.includes("min-height: 52px"), "Merged utility bar stays compact at 52px");
+  assert.ok(css.includes(".sheet-sticky-bar"), "Sticky combined metadata/tabs bar exists");
+  assert.ok(css.includes("body.sheet-stage-mode .portfolio-header"), "Stage Mode hides global navbar");
+
+  // Multi-column responsive CSS grid & tight 1.35 line-height
+  assert.ok(css.includes("grid-template-columns: repeat(3, minmax(0, 1fr))"), "Desktop 3-column sheet grid exists");
+  assert.ok(css.includes("grid-template-columns: repeat(2, minmax(0, 1fr))"), "Tablet 2-column grid exists");
+  assert.ok(css.includes("@media (max-width: 1079px)"), "Tablet breakpoint exists");
+  assert.ok(css.includes("@media (max-width: 860px)"), "Mobile nav & scrollable tabs breakpoint exists");
+  assert.ok(css.includes("@media (max-width: 680px)"), "Mobile single-column breakpoint exists");
+  assert.ok(css.includes("line-height: 1.35"), "Tight 1.35 line-height applied");
+  assert.ok(css.includes("overflow-x: auto"), "Mobile horizontal scrollable format tabs supported");
+
+  // Workspace features: Cmd/Ctrl+K search modal, compact repeat cues + expand toggle, Stage Mode
+  assert.ok(workspaceCode.includes("sheet-search-modal"), "Search modal exists");
+  assert.ok(workspaceCode.includes("sheet-repeat-cue"), "Compact repeat cue card exists");
+  assert.ok(workspaceCode.includes("expandRepeats"), "Optional expand repeats toggle exists");
+  assert.ok(workspaceCode.includes("stageMode"), "Stage Mode toggle exists");
+
+  assert.equal(/sheet-sidebar|floating-beat-counter|floating-return-live|performance-mode-active/.test(css), false);
+});
+
+test("18 & 19. No synchronization code, realtime servers, or external backend calls remain", () => {
+  assert.equal(fs.existsSync(path.join(ROOT, "src/lib/sync-engine.js")), false, "sync-engine.js must be removed");
+  assert.equal(fs.existsSync(path.join(ROOT, "server/sync-server.mjs")), false, "sync-server.mjs must be removed");
+  assert.equal(fs.existsSync(path.join(ROOT, "server")), false, "server directory must be removed");
+  assert.equal(fs.existsSync(path.join(ROOT, "data/musician-sheets.json")), false, "Old monolithic JSON must be removed");
+
+  const workspaceCode = fs.readFileSync(path.join(ROOT, "src/tools/sheet-workspace.jsx"), "utf8");
+  const parserCode = fs.readFileSync(path.join(ROOT, "src/lib/song-parser.js"), "utf8");
+  const pkgJson = fs.readFileSync(path.join(ROOT, "package.json"), "utf8");
+
+  const forbiddenPatterns = [
+    /WebSocket/i,
+    /BroadcastChannel/i,
+    /SyncEngine/,
+    /sync-server/,
+    /requestAnimationFrame/,
+    /countIn|count-in/i,
+    /metronome/i,
+    /beatCounter|beatTick/i,
+    /autoScroll|returnToLive/i,
+    /performanceMode/i,
+    /ws:\/\//,
+    /wss:\/\//,
+  ];
+
+  for (const pattern of forbiddenPatterns) {
+    assert.equal(pattern.test(workspaceCode), false, `sheet-workspace.jsx must not contain ${pattern}`);
+    assert.equal(pattern.test(parserCode), false, `song-parser.js must not contain ${pattern}`);
+  }
+  assert.equal(/sync-server/.test(pkgJson), false, "package.json must not retain sync-server script");
+});
+
+test("20. Existing portfolio pages and navigation links remain intact", () => {
+  const expectedPages = [
+    "index.html",
+    "sheet.html",
+    "notes.html",
+    "tabla.html",
+    "zitar.html",
+    "notation.html",
+    "singing.html",
+    "attendance.html",
+  ];
+  for (const page of expectedPages) {
+    assert.ok(fs.existsSync(path.join(ROOT, page)), `Page ${page} must exist`);
+  }
+
+  const headerJsx = fs.readFileSync(path.join(ROOT, "src/components/header.jsx"), "utf8");
+  assert.ok(headerJsx.includes('["sheet.html", "Musician\'s Sheet"'), "Header must include Musician's Sheet");
+  assert.ok(headerJsx.includes('["notes.html"'));
+  assert.ok(headerJsx.includes('["notation.html"'));
+  assert.ok(headerJsx.includes('["tabla.html"'));
+  assert.ok(headerJsx.includes('["zitar.html"'));
+  assert.ok(headerJsx.includes('["singing.html"'));
+  assert.ok(headerJsx.includes('["attendance.html"'));
+
+  const viteConfig = fs.readFileSync(path.join(ROOT, "vite.config.mjs"), "utf8");
+  assert.ok(viteConfig.includes('sheet: "sheet.html"'));
+});

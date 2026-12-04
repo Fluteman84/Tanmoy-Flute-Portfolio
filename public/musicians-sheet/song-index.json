@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "songs": [
+    {
+      "id": "great-are-you-lord",
+      "title": "Great Are You Lord",
+      "artist": "Demonstration Artist (Placeholder)",
+      "file": "songs/great-are-you-lord.json"
+    }
+  ]
+}

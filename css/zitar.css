@@ -48,14 +48,6 @@ body.zitar-page.modal-open {
   display: inline-block;
 }
 
-.zitar-subtitle {
-  margin: 0.18rem auto 0;
-  max-width: 680px;
-  color: var(--text-secondary);
-  font-size: clamp(0.82rem, 1.3vw, 0.92rem);
-  line-height: 1.35;
-}
-
 /* ── Mobile Sticky Mini-Header & Drawer Trigger (Hidden Desktop) ── */
 .mobile-sticky-patch-bar,
 .mobile-presets-bar,
@@ -1335,11 +1327,6 @@ body.zitar-page.modal-open {
 
   .zitar-title {
     font-size: clamp(1.65rem, 6.4vw, 2.05rem);
-  }
-
-  .zitar-subtitle {
-    margin: 0.2rem 0 0;
-    font-size: 0.84rem;
   }
 
   /* Single Column Layout without stacked sidebar */

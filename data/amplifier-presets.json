@@ -101,6 +101,7 @@
           "name": "Classical Clean Zitar",
           "category": "Classical and Indian Music",
           "character": "Pure, natural and articulate.",
+          "playingTip": "Use even right-hand mizrab/pick strokes and feather Chikari strings gently so Tarab shimmer blooms without masking main-string taans.",
           "description": "A clean, pristine tone that preserves the natural acoustic resonance and delicate harmonics of the Zitar strings, offering crisp note clarity across all octaves.",
           "applications": [
             "Classical melodies",
@@ -114,6 +115,12 @@
             "Delicate gamaks",
             "Fast taan execution"
           ],
+          "zitarSetup": {
+            "pickup": "Neck + Bridge Piezo (60/40 blend)",
+            "onboardControls": "Vol 8.5/10 · Tone 7.5/10",
+            "pedals": "None or subtle optical compressor"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "10–11 o'clock",
             "overdrive": false,
@@ -125,6 +132,13 @@
             "reverb": true,
             "reverbAmount": "9:30"
           },
+          "numericSettings": {
+            "masterVolume": "3.5/10",
+            "treble": "6/10",
+            "mid": "5/10",
+            "bass": "3.5/10",
+            "reverbAmount": "2.5/10"
+          },
           "midpoints": {
             "masterVolume": "10:30"
           }
@@ -135,6 +149,7 @@
           "name": "Fusion Zitar – Niladri Kumar-inspired",
           "category": "Classical and Indian Music",
           "character": "Bright, expressive and forward.",
+          "playingTip": "Lean into wide, vocal meend bends and brisk hybrid-picked runs; keep Chikari strums light to preserve upper-midrange lead clarity.",
           "description": "A bright and forward tone with enhanced midrange presence, suitable for expressive melodic passages.",
           "applications": [
             "Contemporary Indian fusion",
@@ -148,6 +163,12 @@
             "Fast picking",
             "Melodic phrasing"
           ],
+          "zitarSetup": {
+            "pickup": "Magnetic + Jawari Bridge (55/45)",
+            "onboardControls": "Vol 9/10 · Tone 8.5/10",
+            "pedals": "Light clean compressor + short tape delay (280ms)"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "10–11 o'clock",
             "overdrive": false,
@@ -159,6 +180,13 @@
             "reverb": true,
             "reverbAmount": "11 o'clock"
           },
+          "numericSettings": {
+            "masterVolume": "3.5/10",
+            "treble": "6.5/10",
+            "mid": "6.5/10",
+            "bass": "3.5/10",
+            "reverbAmount": "4/10"
+          },
           "midpoints": {
             "masterVolume": "10:30"
           }
@@ -169,6 +197,7 @@
           "name": "Deep Alap Tone",
           "category": "Classical and Indian Music",
           "character": "Smooth, rounded and slightly darker.",
+          "playingTip": "Play slow, vocal-paced meends on the bass strings and let lower-register notes decay fully before re-articulating.",
           "description": "A rich, darker timbre emphasizing lower midrange and bass warmth with spacious reverb, designed for meditative exploration.",
           "applications": [
             "Slow alap",
@@ -181,6 +210,12 @@
             "Sustained resonance",
             "Subtle microtonal shifts"
           ],
+          "zitarSetup": {
+            "pickup": "Neck Magnetic dominant (75/25)",
+            "onboardControls": "Vol 8/10 · Tone 5.5/10",
+            "pedals": "Warm hall reverb/delay trail (optional)"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "10 o'clock",
             "overdrive": false,
@@ -191,6 +226,13 @@
             "bass": "1:30",
             "reverb": true,
             "reverbAmount": "1:30"
+          },
+          "numericSettings": {
+            "masterVolume": "3/10",
+            "treble": "3/10",
+            "mid": "5.5/10",
+            "bass": "6.5/10",
+            "reverbAmount": "6.5/10"
           }
         },
         {
@@ -199,6 +241,7 @@
           "name": "Metallic Bright Sitar",
           "category": "Classical and Indian Music",
           "character": "Sharp attack with pronounced high frequencies.",
+          "playingTip": "Strike decisively near the bridge with crisp jhala bursts; pull Chikari rhythmically on off-beats for signature metallic sparkle.",
           "description": "Accentuates the metallic jawari bite and high-frequency sparkle of traditional sitar strings, cutting through any rhythm section.",
           "applications": [
             "Fast picking",
@@ -211,6 +254,12 @@
             "Crisp staccato plucking",
             "High register flourishes"
           ],
+          "zitarSetup": {
+            "pickup": "Bridge Piezo / Jawari focus (30/70)",
+            "onboardControls": "Vol 8.5/10 · Tone 9.5/10",
+            "pedals": "Clean fetish/studio compressor for transient snap"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "10 o'clock",
             "overdrive": false,
@@ -221,6 +270,13 @@
             "bass": "9 o'clock",
             "reverb": true,
             "reverbAmount": "9 o'clock"
+          },
+          "numericSettings": {
+            "masterVolume": "3/10",
+            "treble": "7.5/10",
+            "mid": "5/10",
+            "bass": "2/10",
+            "reverbAmount": "2/10"
           }
         },
         {
@@ -229,6 +285,7 @@
           "name": "Vintage Warm Tone",
           "category": "Classical and Indian Music",
           "character": "Warm, mellow and rounded.",
+          "playingTip": "Favor smooth legato slides and medium-soft picking pressure; slight palm damping keeps 70s film-style melody lines vocal.",
           "description": "A golden, nostalgic tone with rolled-off highs and gentle low-end presence reminiscent of classic 70s Bollywood studio recordings.",
           "applications": [
             "Romantic melodies",
@@ -241,6 +298,12 @@
             "Fluid ornamentations",
             "Tender touch"
           ],
+          "zitarSetup": {
+            "pickup": "Neck Magnetic warm (80/20)",
+            "onboardControls": "Vol 8/10 · Tone 6/10",
+            "pedals": "Tape echo (subtle slap) or bypass"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "10 o'clock",
             "overdrive": false,
@@ -251,6 +314,13 @@
             "bass": "1 o'clock",
             "reverb": true,
             "reverbAmount": "10 o'clock"
+          },
+          "numericSettings": {
+            "masterVolume": "3/10",
+            "treble": "3/10",
+            "mid": "6.5/10",
+            "bass": "6/10",
+            "reverbAmount": "3/10"
           }
         },
         {
@@ -259,6 +329,7 @@
           "name": "Meditative Drone Tone",
           "category": "Classical and Indian Music",
           "character": "Soft, warm and spacious.",
+          "playingTip": "Maintain steady pendulum Chikari pulses while sustaining sparse root-fifth alap notes so drone overtones interlock smoothly.",
           "description": "Expansive and enveloping ambiance with rolled-off treble and elevated bass, perfect for sustained drones and contemplative ragas.",
           "applications": [
             "Slow phrases",
@@ -271,6 +342,12 @@
             "Slow breath-like dynamics",
             "Minimalistic ornamentation"
           ],
+          "zitarSetup": {
+            "pickup": "Neck + Piezo balanced (65/35)",
+            "onboardControls": "Vol 7.5/10 · Tone 6/10",
+            "pedals": "Analog chorus / soft stereo shimmer delay"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "10 o'clock",
             "overdrive": false,
@@ -281,6 +358,13 @@
             "bass": "1:30",
             "reverb": true,
             "reverbAmount": "2 o'clock"
+          },
+          "numericSettings": {
+            "masterVolume": "3/10",
+            "treble": "3.5/10",
+            "mid": "5/10",
+            "bass": "6.5/10",
+            "reverbAmount": "7/10"
           }
         },
         {
@@ -289,6 +373,7 @@
           "name": "Ambient Zitar",
           "category": "Cinematic and Atmospheric",
           "character": "Wide, floating and atmospheric.",
+          "playingTip": "Leave wide rests between sparse notes and swells—avoid busy jhala here so long reverb tails never turn muddy.",
           "description": "A wash of lush, cinematic reverb that blends string attacks into an ethereal sonic cloud, creating broad soundscapes.",
           "applications": [
             "Background melodies",
@@ -301,6 +386,12 @@
             "Gentle sliding across frets",
             "Atmospheric ringing notes"
           ],
+          "zitarSetup": {
+            "pickup": "Balanced Neck + Piezo (50/50)",
+            "onboardControls": "Vol swell 6→9/10 · Tone 7/10",
+            "pedals": "Volume pedal + dotted-eighth ambient delay"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "10 o'clock",
             "overdrive": false,
@@ -311,6 +402,13 @@
             "bass": "11 o'clock",
             "reverb": true,
             "reverbAmount": "3 o'clock"
+          },
+          "numericSettings": {
+            "masterVolume": "3/10",
+            "treble": "5/10",
+            "mid": "4.5/10",
+            "bass": "4/10",
+            "reverbAmount": "8/10"
           }
         },
         {
@@ -319,6 +417,7 @@
           "name": "Cinematic Lead",
           "category": "Cinematic and Atmospheric",
           "character": "Focused, bright and spacious.",
+          "playingTip": "Dig into slow, dramatic meend peaks with wide vibrato; strong midrange projection carries themes above dense synth or string pads.",
           "description": "Enhanced midrange clarity combined with healthy ambient reverb, designed to float gracefully over cinematic orchestral arrangements.",
           "applications": [
             "Movie themes",
@@ -331,6 +430,12 @@
             "Dynamic accentuation",
             "Climactic note sustains"
           ],
+          "zitarSetup": {
+            "pickup": "Magnetic Lead + subtle Piezo (70/30)",
+            "onboardControls": "Vol 9/10 · Tone 7.5/10",
+            "pedals": "Clean boost + modulated plate/hall delay (400ms)"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "10 o'clock",
             "overdrive": false,
@@ -341,6 +446,13 @@
             "bass": "11 o'clock",
             "reverb": true,
             "reverbAmount": "2 o'clock"
+          },
+          "numericSettings": {
+            "masterVolume": "3/10",
+            "treble": "6.5/10",
+            "mid": "7/10",
+            "bass": "4/10",
+            "reverbAmount": "7/10"
           }
         },
         {
@@ -349,6 +461,7 @@
           "name": "Dreamy Soft Tone",
           "category": "Cinematic and Atmospheric",
           "character": "Rounded highs with a soft ambient character.",
+          "playingTip": "Touch strings lightly with fleshy finger-pads or soft pick angle; brush Tarab strings softly for harp-like atmospheric tails.",
           "description": "Deeply soaked in reverb with softened transients, creating a gentle, tranquil atmosphere ideal for peaceful soundscapes.",
           "applications": [
             "Dreamy melodies",
@@ -361,6 +474,12 @@
             "Harmonic tapping",
             "Soft note releases"
           ],
+          "zitarSetup": {
+            "pickup": "Neck Pickup bias (80/20)",
+            "onboardControls": "Vol 7.5/10 · Tone 5.5/10",
+            "pedals": "Soft compressor + warm low-passed analog delay"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "9:30",
             "overdrive": false,
@@ -371,6 +490,13 @@
             "bass": "12:30",
             "reverb": true,
             "reverbAmount": "3:30"
+          },
+          "numericSettings": {
+            "masterVolume": "2.5/10",
+            "treble": "3/10",
+            "mid": "4/10",
+            "bass": "5.5/10",
+            "reverbAmount": "8.5/10"
           }
         },
         {
@@ -379,6 +505,7 @@
           "name": "Sustained Lead Character",
           "category": "Cinematic and Atmospheric",
           "character": "Slightly saturated, smooth and expressive.",
+          "playingTip": "Hold multi-fret bends confidently while dampened Tarab strings rest cleanly; saturation stretches note bloom without harsh attack.",
           "description": "Gentle overdrive adds singing sustain and harmonic overtones to leads without harsh distortion, retaining smooth articulation.",
           "applications": [
             "Long melodic notes",
@@ -390,6 +517,12 @@
             "Smooth string cross-overs",
             "Sustained emotional holds"
           ],
+          "zitarSetup": {
+            "pickup": "Magnetic Neck/Mid (90/10, trim piezo)",
+            "onboardControls": "Vol 8.5/10 · Tone 7/10",
+            "pedals": "Compressor + noise gate + medium studio delay"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "9:30",
             "overdrive": true,
@@ -401,6 +534,15 @@
             "reverb": true,
             "reverbAmount": "1:30"
           },
+          "numericSettings": {
+            "masterVolume": "2.5/10",
+            "gain": "2.5/10",
+            "overdriveVolume": "4/10",
+            "treble": "4.5/10",
+            "mid": "7/10",
+            "bass": "3.5/10",
+            "reverbAmount": "6.5/10"
+          },
           "note": "Actual sustain depends on pickup, playing technique and amplifier response."
         },
         {
@@ -409,6 +551,7 @@
           "name": "Rock Zitar",
           "category": "Rock and Fusion",
           "character": "Crunchy and aggressive.",
+          "playingTip": "Mute sympathetic Chikari/Tarab strings during tight rock riffs and attack power intervals with firm downward strokes.",
           "description": "Punchy drive with biting upper harmonics and solid midrange bite, giving the Zitar an electric guitar-like rock attitude.",
           "applications": [
             "Rock fusion",
@@ -421,6 +564,12 @@
             "Rapid hammer-ons and pull-offs",
             "Power riffing"
           ],
+          "zitarSetup": {
+            "pickup": "Magnetic Bridge/Hum (95/5, bypass piezo)",
+            "onboardControls": "Vol 9.5/10 · Tone 8/10",
+            "pedals": "Noise gate + tight OD push or short slap delay"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "9–10 o'clock",
             "overdrive": true,
@@ -432,6 +581,15 @@
             "reverb": true,
             "reverbAmount": "9 o'clock"
           },
+          "numericSettings": {
+            "masterVolume": "2.5/10",
+            "gain": "3.5/10",
+            "overdriveVolume": "4/10",
+            "treble": "6/10",
+            "mid": "6.5/10",
+            "bass": "4/10",
+            "reverbAmount": "2/10"
+          },
           "midpoints": {
             "masterVolume": "9:30"
           }
@@ -442,6 +600,7 @@
           "name": "Singing Blues Lead",
           "category": "Rock and Fusion",
           "character": "Warm overdrive with focused mids.",
+          "playingTip": "Phrase in vocal call-and-response licks; roll picking intensity up on apex bends so touch-sensitive crunch blooms organically.",
           "description": "Touch-sensitive crunch with rich, vocal midrange emphasis that sings on long bends and expressive melodic phrases.",
           "applications": [
             "Expressive bends",
@@ -454,6 +613,12 @@
             "Rake picking",
             "Call-and-response phrases"
           ],
+          "zitarSetup": {
+            "pickup": "Magnetic Neck/Bridge blend (85/15)",
+            "onboardControls": "Vol 8/10 (ride for dynamics) · Tone 7/10",
+            "pedals": "Low-gain transparent drive + spring/tape delay"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "9–10 o'clock",
             "overdrive": true,
@@ -465,6 +630,15 @@
             "reverb": true,
             "reverbAmount": "11 o'clock"
           },
+          "numericSettings": {
+            "masterVolume": "2.5/10",
+            "gain": "2.5/10",
+            "overdriveVolume": "4/10",
+            "treble": "4/10",
+            "mid": "7/10",
+            "bass": "4/10",
+            "reverbAmount": "4/10"
+          },
           "midpoints": {
             "masterVolume": "9:30"
           }
@@ -475,6 +649,7 @@
           "name": "High-Gain Fusion",
           "category": "Rock and Fusion",
           "character": "Strong distortion and aggressive attack.",
+          "playingTip": "Mute unused strings diligently with both hands—use fast alternate picking and sweeping phrases rather than full-chord jhala.",
           "description": "Saturated overdrive channel with high gain saturation, producing intense sustain, rich harmonics, and crushing modern fusion energy.",
           "applications": [
             "Experimental rock",
@@ -487,6 +662,12 @@
             "Controlled feedback manipulation",
             "Aggressive bends"
           ],
+          "zitarSetup": {
+            "pickup": "Magnetic Hum isolated (100/0, piezo OFF)",
+            "onboardControls": "Vol 9/10 · Tone 7.5/10",
+            "pedals": "Essential Noise Gate + Tight Overdrive / EQ"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "9 o'clock",
             "overdrive": true,
@@ -497,6 +678,15 @@
             "bass": "11 o'clock",
             "reverb": true,
             "reverbAmount": "9:30"
+          },
+          "numericSettings": {
+            "masterVolume": "2/10",
+            "gain": "7/10",
+            "overdriveVolume": "3/10",
+            "treble": "5/10",
+            "mid": "6/10",
+            "bass": "4/10",
+            "reverbAmount": "2.5/10"
           }
         },
         {
@@ -505,6 +695,7 @@
           "name": "Classic Crunch",
           "category": "Rock and Fusion",
           "character": "Moderate breakup, less aggressive than high gain.",
+          "playingTip": "Control grit directly from right-hand velocity: pick gently for clean classical phrasing, dig in hard for rhythmic rock bite.",
           "description": "Classic vintage breakup that stays responsive to pick attack—clean when picked softly, biting and gritty when struck hard.",
           "applications": [
             "Rock melodies",
@@ -517,6 +708,12 @@
             "Accented syncopated strikes",
             "Steady drive grooves"
           ],
+          "zitarSetup": {
+            "pickup": "Magnetic + light Piezo (80/20)",
+            "onboardControls": "Vol 8.5/10 · Tone 7.5/10",
+            "pedals": "Optional light compressor (keep OD organic)"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "9:30",
             "overdrive": true,
@@ -527,6 +724,15 @@
             "bass": "12 o'clock",
             "reverb": true,
             "reverbAmount": "10 o'clock"
+          },
+          "numericSettings": {
+            "masterVolume": "2.5/10",
+            "gain": "4/10",
+            "overdriveVolume": "4/10",
+            "treble": "5.5/10",
+            "mid": "6.5/10",
+            "bass": "5/10",
+            "reverbAmount": "3/10"
           }
         },
         {
@@ -535,6 +741,7 @@
           "name": "Dark Distorted Zitar",
           "category": "Rock and Fusion",
           "character": "Darker highs and thick midrange.",
+          "playingTip": "Stay on the lower octave strings with heavy bends and palm-muted chugs; avoid thin Chikari strums that clash with thick mids.",
           "description": "Heavy, brooding distortion with rolled-off treble and boosted bass and mid, creating a massive, wall-of-sound resonance.",
           "applications": [
             "Dark rock melodies",
@@ -547,6 +754,12 @@
             "Aggressive chugging strokes",
             "Modal dark scales"
           ],
+          "zitarSetup": {
+            "pickup": "Magnetic Neck isolated (100/0, piezo OFF)",
+            "onboardControls": "Vol 9/10 · Tone 5/10",
+            "pedals": "Noise gate + octave/sub boost (optional)"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "9 o'clock",
             "overdrive": true,
@@ -557,6 +770,15 @@
             "bass": "1 o'clock",
             "reverb": true,
             "reverbAmount": "9 o'clock"
+          },
+          "numericSettings": {
+            "masterVolume": "2/10",
+            "gain": "6.5/10",
+            "overdriveVolume": "3/10",
+            "treble": "3.5/10",
+            "mid": "7/10",
+            "bass": "6/10",
+            "reverbAmount": "2/10"
           }
         },
         {
@@ -565,6 +787,7 @@
           "name": "Telephone / Radio Zitar",
           "category": "Experimental and Special-Purpose",
           "character": "Narrow, nasal, lo-fi character.",
+          "playingTip": "Play dry, staccato single-note lines without reverb spillover—ideal for retro intros or dramatic full-band drops.",
           "description": "Extreme bandpass EQ effect with stripped bass and boosted midrange, simulating vintage telephone or transistor radio audio.",
           "applications": [
             "Lo-fi effects",
@@ -577,6 +800,12 @@
             "Minimalistic ornamentation",
             "Intro/outro effect flourishes"
           ],
+          "zitarSetup": {
+            "pickup": "Bridge Piezo only (20/80 sharp bias)",
+            "onboardControls": "Vol 8/10 · Tone 8.5/10",
+            "pedals": "Fast-attack limiter/comp or bandpass filter"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "9:30",
             "overdrive": false,
@@ -587,6 +816,12 @@
             "bass": "8:30",
             "reverb": false,
             "reverbAmount": null
+          },
+          "numericSettings": {
+            "masterVolume": "2.5/10",
+            "treble": "7/10",
+            "mid": "8/10",
+            "bass": "1.5/10"
           }
         },
         {
@@ -595,6 +830,7 @@
           "name": "Hollow / Thin Zitar",
           "category": "Experimental and Special-Purpose",
           "character": "Lightweight and slightly hollow.",
+          "playingTip": "Play crisp upper-register trills and sparse chord arpeggios so hollow mid-scoop weaves around vocals or Bansuri leads.",
           "description": "Mid-scooped EQ curve with light bass and crisp top end, producing a delicate, airy acoustic texture that layers cleanly in dense mixes.",
           "applications": [
             "Thin melodic arrangements",
@@ -606,6 +842,12 @@
             "Delicate chord arpeggiation",
             "Airy melodic doubling"
           ],
+          "zitarSetup": {
+            "pickup": "Parallel Split / Piezo bright (40/60)",
+            "onboardControls": "Vol 8/10 · Tone 8/10",
+            "pedals": "Subtle stereo widener or light chorus"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "10 o'clock",
             "overdrive": false,
@@ -616,6 +858,13 @@
             "bass": "9 o'clock",
             "reverb": true,
             "reverbAmount": "10 o'clock"
+          },
+          "numericSettings": {
+            "masterVolume": "3/10",
+            "treble": "6.5/10",
+            "mid": "3/10",
+            "bass": "2/10",
+            "reverbAmount": "3/10"
           }
         },
         {
@@ -624,6 +873,7 @@
           "name": "Thick Midrange Zitar",
           "category": "Experimental and Special-Purpose",
           "character": "Concentrated, powerful and prominent.",
+          "playingTip": "Deliver punchy, syncopated lead melodies right in the pocket—concentrated mids cut through heavy bass and drums cleanly.",
           "description": "A punchy, mid-heavy tone with moderate overdrive that cuts right through dense band arrangements and heavy basslines.",
           "applications": [
             "Lead melodies that need to stand out in a band mix"
@@ -634,6 +884,12 @@
             "Syncopated lead lines",
             "Articulate fast runs"
           ],
+          "zitarSetup": {
+            "pickup": "Magnetic Mid-Focused (90/10)",
+            "onboardControls": "Vol 9/10 · Tone 6.5/10",
+            "pedals": "Noise gate + mid-boost EQ/tube screamer"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "10 o'clock",
             "overdrive": true,
@@ -644,6 +900,15 @@
             "bass": "10 o'clock",
             "reverb": true,
             "reverbAmount": "10 o'clock"
+          },
+          "numericSettings": {
+            "masterVolume": "3/10",
+            "gain": "3/10",
+            "overdriveVolume": "4/10",
+            "treble": "4/10",
+            "mid": "8/10",
+            "bass": "3/10",
+            "reverbAmount": "3/10"
           }
         },
         {
@@ -652,6 +917,7 @@
           "name": "Bright Percussive Zitar",
           "category": "Experimental and Special-Purpose",
           "character": "Sharp attacks and crisp rhythmic notes.",
+          "playingTip": "Keep reverb off and ride fast jhala & rhythmic Chikari patterns with snappy palm-muted precision against Tabla compositions.",
           "description": "High-definition treble with dry room response (reverb off), emphasizing the percussive click of the pick on the Chikari and main strings.",
           "applications": [
             "Rhythmic picking",
@@ -664,6 +930,12 @@
             "Rhythmic chikari tapping",
             "Fast metric subdivisions"
           ],
+          "zitarSetup": {
+            "pickup": "Bridge Piezo + Magnetic blend (35/65)",
+            "onboardControls": "Vol 9/10 · Tone 9/10",
+            "pedals": "Fast transient compressor (zero delay/reverb)"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "10 o'clock",
             "overdrive": false,
@@ -674,6 +946,12 @@
             "bass": "9:30",
             "reverb": false,
             "reverbAmount": null
+          },
+          "numericSettings": {
+            "masterVolume": "3/10",
+            "treble": "7/10",
+            "mid": "6.5/10",
+            "bass": "2.5/10"
           }
         },
         {
@@ -682,6 +960,7 @@
           "name": "Warm Overdriven Fusion",
           "category": "Experimental and Special-Purpose",
           "character": "Warmth combined with moderate saturation.",
+          "playingTip": "Lean into smooth, fluid slides and long sustained meends—avoid sharp pick clicks to preserve butter-warm fusion saturation.",
           "description": "Smooth, buttery saturation with elevated bass and low mids coupled with balanced reverb, creating a warm, singing fusion tone.",
           "applications": [
             "Warm fusion solos",
@@ -694,6 +973,12 @@
             "Nuanced pick dynamics",
             "Expressive microtonal ornamentations"
           ],
+          "zitarSetup": {
+            "pickup": "Magnetic Neck dominant (90/10, trim piezo)",
+            "onboardControls": "Vol 8.5/10 · Tone 6/10",
+            "pedals": "Warm compressor + analog delay (350ms)"
+          },
+          "audioUrl": null,
           "settings": {
             "masterVolume": "9:30",
             "overdrive": true,
@@ -704,6 +989,15 @@
             "bass": "1 o'clock",
             "reverb": true,
             "reverbAmount": "12 o'clock"
+          },
+          "numericSettings": {
+            "masterVolume": "2.5/10",
+            "gain": "3/10",
+            "overdriveVolume": "4/10",
+            "treble": "3.5/10",
+            "mid": "6.5/10",
+            "bass": "6/10",
+            "reverbAmount": "5/10"
           }
         }
       ]

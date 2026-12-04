@@ -19,6 +19,13 @@
   var activeSuggestionIndex = -1;
   var eventsInitialized = false;
   var dataUrlLoaded = "data/amplifier-presets.json";
+  var isDrawerOpen = false;
+  var lastDrawerTrigger = null;
+
+  // Audio Preview State
+  var currentAudio = null;
+  var currentAudioUrl = null;
+  var isAudioPlaying = false;
 
   // DOM Elements cache
   var elements = {};
@@ -89,11 +96,36 @@
     elements.patchSelect = document.getElementById("patchSelect");
     elements.patchRibbon = document.getElementById("patchRibbon");
 
+    // Sidebar Drawer & Sticky Mini-Header (Mobile < 768px)
+    elements.zitarSidebar = document.getElementById("zitarSidebar");
+    elements.mobileDrawerTriggerBtn = document.getElementById("mobileDrawerTriggerBtn");
+    elements.mobilePresetCount = document.getElementById("mobilePresetCount");
+    elements.closeSidebarDrawerBtn = document.getElementById("closeSidebarDrawerBtn");
+    elements.mobileSidebarBackdrop = document.getElementById("mobileSidebarBackdrop");
+    elements.mobileStickyPatchBar = document.getElementById("mobileStickyPatchBar");
+    elements.stickyPatchNumber = document.getElementById("stickyPatchNumber");
+    elements.stickyPatchName = document.getElementById("stickyPatchName");
+    elements.stickyChangePatchBtn = document.getElementById("stickyChangePatchBtn");
+    elements.selectedPatchHeaderBar = document.getElementById("selectedPatchHeaderBar");
+
     // Patch header bar elements (main view)
     elements.infoPatchNumber = document.getElementById("infoPatchNumber");
     elements.infoPatchName = document.getElementById("infoPatchName");
     elements.infoCategory = document.getElementById("infoCategory");
     elements.infoCharacter = document.getElementById("infoCharacter");
+    elements.infoPlayingTip = document.getElementById("infoPlayingTip");
+
+    // Zitar & Input Setup Strip
+    elements.zitarInputSetupStrip = document.getElementById("zitarInputSetupStrip");
+    elements.setupPickup = document.getElementById("setupPickup");
+    elements.setupOnboard = document.getElementById("setupOnboard");
+    elements.setupPedals = document.getElementById("setupPedals");
+
+    // Audio Preview Elements
+    elements.previewAudioBtn = document.getElementById("previewAudioBtn");
+    elements.previewAudioIconPlay = document.getElementById("previewAudioIconPlay");
+    elements.previewAudioIconPause = document.getElementById("previewAudioIconPause");
+    elements.previewAudioLabel = document.getElementById("previewAudioLabel");
 
     // About Button & Modal
     elements.aboutPatchBtn = document.getElementById("aboutPatchBtn");
@@ -176,6 +208,8 @@
         if (firstPreset) {
           selectPatch(firstPreset.id);
         }
+
+        updateStickyHeaderVisibility();
 
         return { success: true };
       })
@@ -345,6 +379,7 @@
           '</div>' +
           '<div class="control-footer">' +
             '<span class="clock-badge" id="val_' + ctrl.key + '">12 o\'clock</span>' +
+            '<span class="dial-numeric-badge" id="num_' + ctrl.key + '">(5/10)</span>' +
           '</div>';
       }
 
@@ -360,6 +395,11 @@
   function populateSidebarPatchList(filteredPresets) {
     var amp = ZitarData.getAmplifier(currentAmpKey);
     if (!amp || !amp.presets || !elements.sidebarPatchListScroll) return;
+
+    // Update mobile preset count trigger
+    if (elements.mobilePresetCount) {
+      elements.mobilePresetCount.textContent = String(amp.presets.length);
+    }
 
     var list = filteredPresets || amp.presets;
     elements.sidebarPatchListScroll.innerHTML = "";
@@ -458,6 +498,7 @@
         btn.addEventListener("click", function () {
           selectPatch(preset.id);
           hideSuggestions();
+          closePresetDrawer();
         });
 
         listContainer.appendChild(btn);
@@ -478,7 +519,9 @@
     elements.searchSuggestionsDropdown.innerHTML = "";
     activeSuggestionIndex = -1;
 
-    elements.patchSearchInput.removeAttribute("aria-activedescendant");
+    if (elements.patchSearchInput) {
+      elements.patchSearchInput.removeAttribute("aria-activedescendant");
+    }
     if (matches.length === 0) {
       hideSuggestions();
       return;
@@ -504,14 +547,16 @@
       row.addEventListener("click", function () {
         selectPatch(preset.id);
         hideSuggestions();
-        elements.patchSearchInput.focus();
+        closePresetDrawer();
       });
 
       elements.searchSuggestionsDropdown.appendChild(row);
     });
 
     elements.searchSuggestionsDropdown.style.display = "block";
-    elements.patchSearchInput.setAttribute("aria-expanded", "true");
+    if (elements.patchSearchInput) {
+      elements.patchSearchInput.setAttribute("aria-expanded", "true");
+    }
   }
 
   /**
@@ -521,8 +566,189 @@
     if (elements.searchSuggestionsDropdown) {
       elements.searchSuggestionsDropdown.style.display = "none";
       activeSuggestionIndex = -1;
-      elements.patchSearchInput.setAttribute("aria-expanded", "false");
-      elements.patchSearchInput.removeAttribute("aria-activedescendant");
+      if (elements.patchSearchInput) {
+        elements.patchSearchInput.setAttribute("aria-expanded", "false");
+        elements.patchSearchInput.removeAttribute("aria-activedescendant");
+      }
+    }
+  }
+
+  /**
+   * Mobile Preset Drawer Open / Close handlers (< 768px)
+   */
+  function openPresetDrawer(triggerEl) {
+    if (!elements.zitarSidebar) return;
+    lastDrawerTrigger = triggerEl || elements.mobileDrawerTriggerBtn || null;
+    isDrawerOpen = true;
+    elements.zitarSidebar.classList.add("is-drawer-open");
+    if (elements.mobileSidebarBackdrop) {
+      elements.mobileSidebarBackdrop.style.display = "block";
+    }
+    if (elements.mobileDrawerTriggerBtn) {
+      elements.mobileDrawerTriggerBtn.setAttribute("aria-expanded", "true");
+    }
+    document.body.classList.add("drawer-open");
+    updateStickyHeaderVisibility();
+    if (elements.closeSidebarDrawerBtn && typeof elements.closeSidebarDrawerBtn.focus === "function") {
+      elements.closeSidebarDrawerBtn.focus();
+    }
+  }
+
+  function closePresetDrawer() {
+    if (!isDrawerOpen) return;
+    isDrawerOpen = false;
+    if (elements.zitarSidebar) {
+      elements.zitarSidebar.classList.remove("is-drawer-open");
+    }
+    if (elements.mobileSidebarBackdrop) {
+      elements.mobileSidebarBackdrop.style.display = "none";
+    }
+    if (elements.mobileDrawerTriggerBtn) {
+      elements.mobileDrawerTriggerBtn.setAttribute("aria-expanded", "false");
+    }
+    document.body.classList.remove("drawer-open");
+    hideSuggestions();
+    updateStickyHeaderVisibility();
+    if (lastDrawerTrigger && typeof lastDrawerTrigger.focus === "function") {
+      lastDrawerTrigger.focus();
+    }
+    lastDrawerTrigger = null;
+  }
+
+  function isPresetDrawerOpen() {
+    return isDrawerOpen;
+  }
+
+  /**
+   * Sticky Active Patch Mini-Header controller on Mobile (< 768px)
+   */
+  function updateStickyHeaderVisibility() {
+    if (!elements.mobileStickyPatchBar) return;
+
+    var winWidth = typeof window !== "undefined" && typeof window.innerWidth === "number"
+      ? window.innerWidth
+      : 1280;
+
+    if (winWidth >= 768 || isDrawerOpen || !elements.selectedPatchHeaderBar) {
+      elements.mobileStickyPatchBar.classList.remove("is-visible");
+      elements.mobileStickyPatchBar.setAttribute("aria-hidden", "true");
+      return;
+    }
+
+    var siteHeader = typeof document.querySelector === "function"
+      ? document.querySelector(".portfolio-header")
+      : null;
+    var headerBottom = 54;
+    if (siteHeader && typeof siteHeader.getBoundingClientRect === "function") {
+      var hRect = siteHeader.getBoundingClientRect();
+      if (hRect && typeof hRect.bottom === "number" && hRect.bottom > 0) {
+        headerBottom = Math.round(hRect.bottom);
+      }
+    }
+
+    elements.mobileStickyPatchBar.style.top = headerBottom + "px";
+
+    var cardRect = typeof elements.selectedPatchHeaderBar.getBoundingClientRect === "function"
+      ? elements.selectedPatchHeaderBar.getBoundingClientRect()
+      : null;
+
+    var shouldShow = Boolean(cardRect && cardRect.bottom <= headerBottom + 6);
+    elements.mobileStickyPatchBar.classList.toggle("is-visible", shouldShow);
+    elements.mobileStickyPatchBar.setAttribute("aria-hidden", shouldShow ? "false" : "true");
+  }
+
+  /**
+   * Audio Preview Player (Optional/Scaffolded per Preset)
+   */
+  function stopAudioPreview() {
+    if (currentAudio) {
+      try {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      } catch (_err) {
+        // Ignore mock or detached audio state
+      }
+      currentAudio = null;
+    }
+    isAudioPlaying = false;
+    renderAudioButtonVisuals();
+  }
+
+  function renderAudioButtonVisuals() {
+    var btn = elements.previewAudioBtn;
+    if (!btn) return;
+    var hasAudio = Boolean(currentAudioUrl);
+
+    if (!hasAudio) {
+      btn.disabled = true;
+      btn.setAttribute("aria-disabled", "true");
+      btn.classList.add("is-unavailable");
+      btn.classList.remove("is-playing");
+      btn.title = "Audio sample not added yet for this preset";
+      if (elements.previewAudioIconPlay) elements.previewAudioIconPlay.style.display = "inline-block";
+      if (elements.previewAudioIconPause) elements.previewAudioIconPause.style.display = "none";
+      if (elements.previewAudioLabel) elements.previewAudioLabel.textContent = "Preview Tone";
+      return;
+    }
+
+    btn.disabled = false;
+    btn.setAttribute("aria-disabled", "false");
+    btn.classList.remove("is-unavailable");
+    btn.classList.toggle("is-playing", isAudioPlaying);
+    btn.title = isAudioPlaying ? "Pause tone preview" : "Play tone preview";
+    if (elements.previewAudioIconPlay) {
+      elements.previewAudioIconPlay.style.display = isAudioPlaying ? "none" : "inline-block";
+    }
+    if (elements.previewAudioIconPause) {
+      elements.previewAudioIconPause.style.display = isAudioPlaying ? "inline-block" : "none";
+    }
+    if (elements.previewAudioLabel) {
+      elements.previewAudioLabel.textContent = isAudioPlaying ? "Pause Preview" : "Preview Tone";
+    }
+  }
+
+  function updateAudioPreviewState(preset) {
+    stopAudioPreview();
+    currentAudioUrl = ZitarData.getAudioUrl
+      ? ZitarData.getAudioUrl(preset)
+      : (preset && typeof preset.audioUrl === "string" && preset.audioUrl.trim() ? preset.audioUrl.trim() : null);
+    renderAudioButtonVisuals();
+  }
+
+  function toggleAudioPreview() {
+    if (!currentAudioUrl) return;
+
+    if (isAudioPlaying && currentAudio) {
+      stopAudioPreview();
+      return;
+    }
+
+    var AudioCtor = typeof Audio !== "undefined"
+      ? Audio
+      : (typeof window !== "undefined" && window.Audio ? window.Audio : null);
+
+    if (!AudioCtor) return;
+
+    try {
+      currentAudio = new AudioCtor(currentAudioUrl);
+      if (typeof currentAudio.addEventListener === "function") {
+        currentAudio.addEventListener("ended", function () {
+          stopAudioPreview();
+        });
+        currentAudio.addEventListener("error", function () {
+          stopAudioPreview();
+        });
+      }
+      var playPromise = typeof currentAudio.play === "function" ? currentAudio.play() : null;
+      isAudioPlaying = true;
+      renderAudioButtonVisuals();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(function () {
+          stopAudioPreview();
+        });
+      }
+    } catch (_err) {
+      stopAudioPreview();
     }
   }
 
@@ -660,8 +886,10 @@
         if (e.key === "Enter") {
           e.preventDefault();
           var option = options[Math.max(0, activeSuggestionIndex)];
-          selectPatch(Number(option.dataset.presetId));
+          var chosenId = Number(option.getAttribute("data-preset-id"));
+          selectPatch(chosenId);
           hideSuggestions();
+          closePresetDrawer();
           return;
         }
         if (!isArrow) return;
@@ -685,16 +913,18 @@
 
     if (elements.sidebarPatchListScroll) {
       elements.sidebarPatchListScroll.addEventListener("keydown", function (e) {
-        var tab = e.target.closest(".sidebar-patch-item");
-        if (!tab || !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
-        var tabs = Array.from(this.querySelectorAll(".sidebar-patch-item"));
+        var tab = e.target.closest ? e.target.closest(".sidebar-patch-item") : null;
+        if (!tab || ["ArrowDown", "ArrowUp", "Home", "End"].indexOf(e.key) === -1) return;
+        var tabs = Array.prototype.slice.call(this.querySelectorAll(".sidebar-patch-item"));
         var index = tabs.indexOf(tab);
         if (e.key === "Home") index = 0;
         else if (e.key === "End") index = tabs.length - 1;
         else index = (index + (e.key === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length;
         e.preventDefault();
-        selectPatch(Number(tabs[index].dataset.presetId));
-        tabs[index].focus({ preventScroll: true });
+        selectPatch(Number(tabs[index].getAttribute("data-preset-id")));
+        if (typeof tabs[index].focus === "function") {
+          tabs[index].focus({ preventScroll: true });
+        }
       });
     }
 
@@ -725,12 +955,37 @@
       });
     }
 
+    // Mobile Preset Drawer triggers
+    if (elements.mobileDrawerTriggerBtn) {
+      elements.mobileDrawerTriggerBtn.addEventListener("click", function () {
+        openPresetDrawer(elements.mobileDrawerTriggerBtn);
+      });
+    }
+    if (elements.stickyChangePatchBtn) {
+      elements.stickyChangePatchBtn.addEventListener("click", function () {
+        openPresetDrawer(elements.stickyChangePatchBtn);
+      });
+    }
+    if (elements.closeSidebarDrawerBtn) {
+      elements.closeSidebarDrawerBtn.addEventListener("click", closePresetDrawer);
+    }
+    if (elements.mobileSidebarBackdrop) {
+      elements.mobileSidebarBackdrop.addEventListener("click", closePresetDrawer);
+    }
+
+    // Audio Preview Trigger
+    if (elements.previewAudioBtn) {
+      elements.previewAudioBtn.addEventListener("click", toggleAudioPreview);
+    }
+
     // Dismiss suggestions on outside click
     document.addEventListener("click", function (e) {
       if (
         elements.sidebarSearchWrapper &&
+        elements.sidebarSearchWrapper.contains &&
         !elements.sidebarSearchWrapper.contains(e.target) &&
         elements.sidebarSearchFocusBtn &&
+        elements.sidebarSearchFocusBtn.contains &&
         !elements.sidebarSearchFocusBtn.contains(e.target)
       ) {
         hideSuggestions();
@@ -759,26 +1014,41 @@
         var last = elements.closeModalBottomBtn;
         if (e.shiftKey && document.activeElement === first) {
           e.preventDefault();
-          last?.focus();
+          if (last && typeof last.focus === "function") last.focus();
         } else if (!e.shiftKey && document.activeElement === last) {
           e.preventDefault();
-          first?.focus();
+          if (first && typeof first.focus === "function") first.focus();
         }
       });
     }
 
-    // Close modal on Escape
+    // Close modal or drawer on Escape
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         if (elements.aboutModal && elements.aboutModal.style.display === "flex") {
           closeAboutModal();
         }
+        if (isDrawerOpen) {
+          closePresetDrawer();
+        }
         hideSuggestions();
       }
     });
+
+    // Scroll & resize listeners for Sticky Mini-Header and Drawer breakpoint reset
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      window.addEventListener("scroll", updateStickyHeaderVisibility, { passive: true });
+      window.addEventListener("resize", function () {
+        if (window.innerWidth >= 768 && isDrawerOpen) {
+          closePresetDrawer();
+        }
+        updateStickyHeaderVisibility();
+      }, { passive: true });
+    }
   }
 
   function revealListItem(list, item) {
+    if (!list || !item || !list.getBoundingClientRect || !item.getBoundingClientRect) return;
     var listRect = list.getBoundingClientRect();
     var itemRect = item.getBoundingClientRect();
     if (itemRect.top < listRect.top) {
@@ -826,7 +1096,7 @@
       });
     }
 
-    // Update main view header
+    // Update main view header & artist strips
     renderPatchHeader(preset);
 
     // Update modal content if open or for next open
@@ -837,13 +1107,39 @@
   }
 
   /**
-   * Render Selected Patch Header on Main View
+   * Render Selected Patch Header, Playing Tip, Setup Strip, Sticky Bar & Audio Preview
    */
   function renderPatchHeader(preset) {
     if (elements.infoPatchNumber) elements.infoPatchNumber.textContent = "PATCH " + preset.patchNumber;
     if (elements.infoPatchName) elements.infoPatchName.textContent = preset.name;
     if (elements.infoCategory) elements.infoCategory.textContent = preset.category;
     if (elements.infoCharacter) elements.infoCharacter.textContent = preset.character;
+
+    // Visible Playing Tip with graceful fallback
+    if (elements.infoPlayingTip) {
+      elements.infoPlayingTip.textContent = ZitarData.getPlayingTip
+        ? ZitarData.getPlayingTip(preset)
+        : (preset.playingTip || "Focus on clear main-string articulation and balanced Chikari resonance.");
+    }
+
+    // Zitar / Pre-Amp Input Setup Strip with graceful fallback
+    var setup = ZitarData.getZitarSetup
+      ? ZitarData.getZitarSetup(preset)
+      : {
+          pickup: (preset.zitarSetup && preset.zitarSetup.pickup) || "Neck + Bridge Piezo (60/40)",
+          onboardControls: (preset.zitarSetup && preset.zitarSetup.onboardControls) || "Vol 8.5/10 · Tone 7.5/10",
+          pedals: (preset.zitarSetup && preset.zitarSetup.pedals) || "Optional subtle compressor"
+        };
+    if (elements.setupPickup) elements.setupPickup.textContent = setup.pickup;
+    if (elements.setupOnboard) elements.setupOnboard.textContent = setup.onboardControls;
+    if (elements.setupPedals) elements.setupPedals.textContent = setup.pedals;
+
+    // Mobile Sticky Mini-Header sync
+    if (elements.stickyPatchNumber) elements.stickyPatchNumber.textContent = preset.patchNumber;
+    if (elements.stickyPatchName) elements.stickyPatchName.textContent = preset.name;
+
+    // Audio Preview slot update
+    updateAudioPreviewState(preset);
   }
 
   /**
@@ -908,6 +1204,7 @@
         var pointer = unit.querySelector(".dial-pointer-group");
         var arc = unit.querySelector(".dial-active-arc");
         var valBadge = unit.querySelector(".clock-badge");
+        var numBadge = unit.querySelector(".dial-numeric-badge");
 
         var isDisabled = false;
         if (ctrl.dependsOn && !s[ctrl.dependsOn]) {
@@ -925,6 +1222,11 @@
             valBadge.className = "clock-badge is-na";
           }
 
+          if (numBadge) {
+            numBadge.textContent = "";
+            numBadge.style.display = "none";
+          }
+
           if (pointer) {
             pointer.style.transform = "rotate(-150deg)";
             pointer.classList.add("is-hidden");
@@ -940,6 +1242,19 @@
           if (valBadge) {
             valBadge.textContent = clockVal;
             valBadge.className = "clock-badge";
+          }
+
+          var numericVal = ZitarData.parseClockToNumeric
+            ? ZitarData.parseClockToNumeric(clockVal, preset, ctrl.key)
+            : null;
+          if (numBadge) {
+            if (numericVal) {
+              numBadge.textContent = "(" + numericVal + ")";
+              numBadge.style.display = "inline-block";
+            } else {
+              numBadge.textContent = "";
+              numBadge.style.display = "none";
+            }
           }
 
           var deg = ZitarData.parseClockToDegrees(clockVal, preset, ctrl.key);
@@ -976,6 +1291,12 @@
     hideSuggestions: hideSuggestions,
     openAboutModal: openAboutModal,
     closeAboutModal: closeAboutModal,
+    openPresetDrawer: openPresetDrawer,
+    closePresetDrawer: closePresetDrawer,
+    isPresetDrawerOpen: isPresetDrawerOpen,
+    updateStickyHeaderVisibility: updateStickyHeaderVisibility,
+    toggleAudioPreview: toggleAudioPreview,
+    stopAudioPreview: stopAudioPreview,
     describeArc: describeArc,
     getCurrentAmpKey: getCurrentAmpKey,
     getCurrentPresetId: getCurrentPresetId

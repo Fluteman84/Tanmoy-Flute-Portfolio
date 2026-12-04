@@ -373,6 +373,54 @@ async function runTestSuite() {
     assertEqual(ZitarData.getClockMidpoint("9–10 o'clock"), "9:30", "getClockMidpoint for 9-10");
   });
 
+  test("Group D6: parseClockToNumeric() translates clock positions accurately to 0-10 scale", () => {
+    assertEqual(ZitarData.parseClockToNumeric("7:00"), "0/10", "7:00 = 0/10");
+    assertEqual(ZitarData.parseClockToNumeric("10:30"), "3.5/10", "10:30 = 3.5/10");
+    assertEqual(ZitarData.parseClockToNumeric("12 o'clock"), "5/10", "12:00 = 5/10");
+    assertEqual(ZitarData.parseClockToNumeric("1 o'clock"), "6/10", "1:00 = 6/10");
+    assertEqual(ZitarData.parseClockToNumeric("5:00"), "10/10", "5:00 = 10/10");
+    assertEqual(ZitarData.parseClockToNumeric(null), null, "null = null");
+
+    const p1 = ZitarData.getPresetById(1);
+    assertEqual(ZitarData.parseClockToNumeric(p1.settings.masterVolume, p1, "masterVolume"), "3.5/10", "Range masterVolume resolves via midpoint to 3.5/10");
+    assertEqual(ZitarData.parseClockToNumeric(p1.settings.bass, p1, "bass"), "3.5/10", "Bass 10:30 = 3.5/10");
+  });
+
+  test("Group D7: Optional artist fields provide sensible fallbacks when omitted", () => {
+    const barePreset = {
+      id: 99,
+      patchNumber: "99",
+      name: "Minimal Legacy Preset",
+      category: "Rock and Fusion",
+      character: "Gritty test tone.",
+      description: "Test preset omitting optional fields.",
+      applications: ["Stage solos"],
+      techniques: ["Fast alternate picking", "Firm bends"],
+      settings: {
+        masterVolume: "10 o'clock",
+        overdrive: true,
+        gain: "12 o'clock",
+        overdriveVolume: "11 o'clock",
+        treble: "1 o'clock",
+        mid: "12 o'clock",
+        bass: "10:30",
+        reverb: false,
+        reverbAmount: null
+      }
+    };
+
+    const tip = ZitarData.getPlayingTip(barePreset);
+    assert(tip.includes("fast alternate picking"), "Playing tip fallback uses techniques");
+
+    const setup = ZitarData.getZitarSetup(barePreset);
+    assert(setup.pickup && setup.pickup.includes("Magnetic"), "Zitar setup fallback detects overdrive magnetic bias");
+    assert(setup.onboardControls.length > 0, "Onboard controls fallback populated");
+    assert(setup.pedals.length > 0, "Pedals fallback populated");
+
+    assertEqual(ZitarData.getAudioUrl(barePreset), null, "Omitted audioUrl returns null");
+    assertEqual(ZitarData.parseClockToNumeric("10:30", barePreset, "bass"), "3.5/10", "Numeric fallback computes from clock");
+  });
+
   // -------------------------------------------------------------
   // TEST GROUP E: MULTI-AMPLIFIER SUPPORT & EXTENSIBILITY
   // -------------------------------------------------------------
@@ -552,7 +600,14 @@ async function runTestSuite() {
     const idsToCreate = [
       "ampSelect", "patchSearchInput", "searchClearBtn", "patchSelect",
       "patchRibbon", "noPatchesNotice", "infoPatchNumber", "infoPatchName",
-      "infoCategory", "infoCharacter", "infoDescription", "infoApplicationsList",
+      "infoCategory", "infoCharacter", "infoPlayingTip",
+      "zitarInputSetupStrip", "setupPickup", "setupOnboard", "setupPedals",
+      "previewAudioBtn", "previewAudioIconPlay", "previewAudioIconPause", "previewAudioLabel",
+      "zitarSidebar", "mobileDrawerTriggerBtn", "mobilePresetCount",
+      "closeSidebarDrawerBtn", "mobileSidebarBackdrop",
+      "mobileStickyPatchBar", "stickyPatchNumber", "stickyPatchName", "stickyChangePatchBtn",
+      "selectedPatchHeaderBar",
+      "infoDescription", "infoApplicationsList",
       "infoTechniquesList", "infoNoteBox", "infoNoteText", "ampControlPanel",
       "sidebarSearchWrapper", "searchSuggestionsDropdown", "sidebarPatchListScroll",
       "sidebarSearchFocusBtn", "aboutPatchBtn", "aboutModal", "closeAboutModalBtn",
@@ -561,28 +616,46 @@ async function runTestSuite() {
     ];
     idsToCreate.forEach(id => {
       const el = createMockEl("div", id);
-      if (id === "aboutModal" || id === "noPatchesNotice" || id === "searchSuggestionsDropdown") {
+      if (id === "aboutModal" || id === "noPatchesNotice" || id === "searchSuggestionsDropdown" || id === "mobileSidebarBackdrop") {
         el.style.display = "none";
       }
     });
 
     global.document = doc;
-    global.window = { ZitarData };
+    doc.querySelector = function (sel) {
+      if (sel === ".portfolio-header") {
+        return { getBoundingClientRect: () => ({ bottom: 54 }) };
+      }
+      return this.elementsById[sel.replace(/^#/, "")] || null;
+    };
+    global.window = {
+      ZitarData,
+      innerWidth: 1366,
+      addEventListener() {}
+    };
 
     // Initialize ZitarApp with external JSON
     const initResult = await ZitarApp.init("data/amplifier-presets.json");
     assertEqual(initResult.success, true, "ZitarApp.init succeeded");
 
-    // Verify amp dropdown
+    // Verify amp dropdown & preset count
     assertEqual(doc.getElementById("ampSelect").value, "gretexGT15FX", "Amp select default");
+    assertEqual(doc.getElementById("mobilePresetCount").textContent, "20", "Mobile drawer trigger shows 20 presets");
 
-    // Test selecting patches
+    // Test selecting patches & artist strips + sticky mini-header
     [1, 5, 10, 16, 20].forEach(pid => {
       ZitarApp.selectPatch(pid);
       const p = ZitarData.getPresetById(pid);
       assertEqual(doc.getElementById("infoPatchName").textContent, p.name, `Selected patch ${pid} name`);
       assertEqual(doc.getElementById("modalPatchName").textContent, p.name, `Modal patch ${pid} name`);
+      assertEqual(doc.getElementById("infoPlayingTip").textContent, ZitarData.getPlayingTip(p), `Playing tip synced for patch ${pid}`);
+      assertEqual(doc.getElementById("setupPickup").textContent, p.zitarSetup.pickup, `Pickup setup synced for patch ${pid}`);
+      assertEqual(doc.getElementById("stickyPatchNumber").textContent, p.patchNumber, `Sticky badge synced for patch ${pid}`);
+      assertEqual(doc.getElementById("stickyPatchName").textContent, p.name, `Sticky name synced for patch ${pid}`);
     });
+
+    // Test Audio Preview disabled state when audioUrl is null
+    assertEqual(doc.getElementById("previewAudioBtn").disabled, true, "Preview button disabled when no audioUrl");
 
     // Test About Modal open / close
     assertEqual(doc.getElementById("aboutModal").style.display, "none", "About modal hidden by default");
@@ -605,23 +678,105 @@ async function runTestSuite() {
     ZitarApp.filterPatches("");
   });
 
-  await asyncTest("Group F2: Inactive controls display N/A and disabled states correctly", async () => {
-    // Select Preset 1 (Classical Clean: overdrive is false, gain and overdriveVolume are inactive)
+  await asyncTest("Group F2: Inactive controls display N/A and active dials show dual clock + numeric readouts", async () => {
+    // Select Preset 1 (Classical Clean: overdrive is false, bass 10:30 -> (3.5/10))
     ZitarApp.selectPatch(1);
     const panel = global.document.getElementById("ampControlPanel");
     const gainUnit = panel.querySelector('[data-control-key="gain"]');
     assert(gainUnit, "Gain unit exists");
     assert(gainUnit.classList.contains("is-disabled"), "Gain is-disabled when overdrive is false");
     const gainBadge = gainUnit.querySelector(".clock-badge");
+    const gainNum = gainUnit.querySelector(".dial-numeric-badge");
     assertEqual(gainBadge.textContent, "N/A", "Gain badge shows N/A");
+    assertEqual(gainNum.textContent, "", "Inactive control numeric badge is cleared");
+
+    const bassUnit = panel.querySelector('[data-control-key="bass"]');
+    assertEqual(bassUnit.querySelector(".clock-badge").textContent, "10:30", "Bass clock badge shows 10:30");
+    assertEqual(bassUnit.querySelector(".dial-numeric-badge").textContent, "(3.5/10)", "Bass numeric badge shows (3.5/10)");
 
     // Select Preset 10 (Sustained Lead: overdrive is true)
     ZitarApp.selectPatch(10);
     assert(!gainUnit.classList.contains("is-disabled"), "Gain is not disabled when overdrive is true");
     assert(gainBadge.textContent !== "N/A", "Gain badge shows clock position");
+    assertEqual(gainNum.textContent, "(2.5/10)", "Gain 9:30 shows (2.5/10)");
   });
 
-  await asyncTest("Group F3: Failure to load JSON displays error banner without crashing", async () => {
+  await asyncTest("Group F3: Mobile drawer open/auto-close & sticky mini-header behavior", async () => {
+    const doc = global.document;
+    global.window.innerWidth = 390;
+
+    // Open mobile drawer
+    ZitarApp.openPresetDrawer();
+    assertEqual(ZitarApp.isPresetDrawerOpen(), true, "Preset drawer opens on mobile");
+    assert(doc.getElementById("zitarSidebar").classList.contains("is-drawer-open"), "Sidebar gets is-drawer-open class");
+    assertEqual(doc.getElementById("mobileSidebarBackdrop").style.display, "block", "Backdrop shows when drawer open");
+
+    // Typing search inside open drawer keeps drawer open
+    ZitarApp.filterPatches("Rock");
+    assertEqual(ZitarApp.isPresetDrawerOpen(), true, "Searching inside drawer does not slam drawer shut");
+    ZitarApp.filterPatches("");
+
+    // Clicking a sidebar preset button auto-closes drawer
+    const sidebarItems = doc.getElementById("sidebarPatchListScroll").querySelectorAll(".sidebar-patch-item");
+    assert(sidebarItems.length > 0, "Sidebar items rendered");
+    const targetBtn = sidebarItems[2];
+    const targetClickHandlers = targetBtn.listeners.click || [];
+    assert(targetClickHandlers.length > 0, "Sidebar item has click handler");
+    targetClickHandlers.forEach(fn => fn());
+    assertEqual(ZitarApp.isPresetDrawerOpen(), false, "Selecting a preset auto-closes mobile drawer");
+
+    // Test Sticky Mini-Header when scrolled past header bar on mobile (< 768px)
+    const headerCard = doc.getElementById("selectedPatchHeaderBar");
+    headerCard.getBoundingClientRect = () => ({ bottom: 200 });
+    ZitarApp.updateStickyHeaderVisibility();
+    assert(!doc.getElementById("mobileStickyPatchBar").classList.contains("is-visible"), "Sticky bar hidden while header card in view");
+
+    headerCard.getBoundingClientRect = () => ({ bottom: 20 });
+    ZitarApp.updateStickyHeaderVisibility();
+    assert(doc.getElementById("mobileStickyPatchBar").classList.contains("is-visible"), "Sticky bar visible when scrolled past header card");
+
+    // Switching back to desktop width hides sticky bar
+    global.window.innerWidth = 1280;
+    ZitarApp.updateStickyHeaderVisibility();
+    assert(!doc.getElementById("mobileStickyPatchBar").classList.contains("is-visible"), "Sticky bar hidden on desktop width >= 768px");
+  });
+
+  await asyncTest("Group F4: Audio preview enables and toggles Play/Pause when audioUrl is provided", async () => {
+    let playCount = 0;
+    let pauseCount = 0;
+    global.Audio = function MockAudio(src) {
+      this.src = src;
+      this.currentTime = 0;
+      this.listeners = {};
+      this.addEventListener = (evt, fn) => { this.listeners[evt] = fn; };
+      this.play = () => { playCount++; return Promise.resolve(); };
+      this.pause = () => { pauseCount++; };
+    };
+
+    const p1 = ZitarData.getPresetById(1);
+    const origUrl = p1.audioUrl;
+    p1.audioUrl = "Sounds/Sound1.wav";
+
+    ZitarApp.selectPatch(1);
+    const btn = global.document.getElementById("previewAudioBtn");
+    assertEqual(btn.disabled, false, "Preview button enabled when audioUrl exists");
+
+    ZitarApp.toggleAudioPreview();
+    assertEqual(playCount, 1, "Audio play triggered");
+    assert(btn.classList.contains("is-playing"), "Button enters is-playing state");
+    assertEqual(global.document.getElementById("previewAudioLabel").textContent, "Pause Preview", "Label changes to Pause Preview");
+
+    ZitarApp.toggleAudioPreview();
+    assertEqual(pauseCount, 1, "Audio pause triggered on second toggle");
+    assert(!btn.classList.contains("is-playing"), "Button exits is-playing state");
+
+    // Cleanup
+    p1.audioUrl = origUrl;
+    delete global.Audio;
+    ZitarApp.selectPatch(1);
+  });
+
+  await asyncTest("Group F5: Failure to load JSON displays error banner without crashing", async () => {
     const errRes = await ZitarApp.init("data/non-existent-file.json");
     assertEqual(errRes.success, false, "Load fails on missing file");
     const panel = global.document.getElementById("ampControlPanel");
@@ -631,6 +786,28 @@ async function runTestSuite() {
     // Restore working DB
     const restoreRes = await ZitarApp.init("data/amplifier-presets.json");
     assertEqual(restoreRes.success, true, "ZitarApp restores when valid DB loaded");
+  });
+
+  // -------------------------------------------------------------
+  // TEST GROUP G: WORKSPACE UI POLISH & RESPONSIVE CSS CONTRACTS
+  // -------------------------------------------------------------
+  test("Group G1: Left sidebar search placeholder prevents truncation", () => {
+    const workspace = fs.readFileSync("src/tools/zitar-workspace.jsx", "utf-8");
+    assert(workspace.includes('placeholder="Search patches or tones..."'), "Shortened search placeholder applied");
+    assert(!workspace.includes("Search patches by name, category or sound..."), "Long truncated placeholder removed");
+  });
+
+  test("Group G2: Responsive CSS contracts for mobile (< 768px) and navbar (360px-412px)", () => {
+    const zitarCss = fs.readFileSync("css/zitar.css", "utf-8");
+    const themeCss = fs.readFileSync("src/tools/tool-theme.css", "utf-8");
+
+    assert(zitarCss.includes("@media (max-width: 767px)"), "Mobile < 768px breakpoint defined");
+    assert(zitarCss.includes("grid-template-columns: repeat(2, 1fr);"), "2-column amp knob grid on mobile < 768px");
+    assert(zitarCss.includes("pointer-events: none;"), "Digital dials & switches strictly non-interactive");
+    assert(zitarCss.includes(".zitar-sidebar.is-drawer-open"), "Slide-over preset drawer active state styled");
+    assert(zitarCss.includes(".mobile-sticky-patch-bar"), "Sticky active patch mini-header styled");
+    assert(themeCss.includes("white-space: nowrap;"), "Navbar items prevent awkward wrapping");
+    assert(themeCss.includes("@media (max-width: 480px)"), "Compact wordmark/navbar spacing for 360px-412px viewports");
   });
 
   // Summary

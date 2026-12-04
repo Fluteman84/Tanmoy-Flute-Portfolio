@@ -129,6 +129,148 @@
   }
 
   /**
+   * Converts clock-face position to a 0-10 scale readout (e.g. "10:30" -> "3.5/10").
+   * Uses explicit preset.numericSettings[controlKey] when supplied, otherwise derives
+   * proportionally across the standard 7:00 (-150 deg) to 5:00 (+150 deg) sweep.
+   *
+   * @param {string|null} clockStr
+   * @param {Object} [preset]
+   * @param {string} [controlKey]
+   * @returns {string|null}
+   */
+  function parseClockToNumeric(clockStr, preset, controlKey) {
+    if (clockStr === null || clockStr === undefined || clockStr === "N/A") {
+      return null;
+    }
+
+    if (
+      preset &&
+      preset.numericSettings &&
+      controlKey &&
+      preset.numericSettings[controlKey] !== undefined &&
+      preset.numericSettings[controlKey] !== null
+    ) {
+      var explicitVal = preset.numericSettings[controlKey];
+      if (typeof explicitVal === "number" && !isNaN(explicitVal)) {
+        var roundedExplicit = Math.round(explicitVal * 10) / 10;
+        return (roundedExplicit % 1 === 0 ? String(roundedExplicit) : roundedExplicit.toFixed(1)) + "/10";
+      }
+      if (typeof explicitVal === "string" && explicitVal.trim()) {
+        return explicitVal.trim();
+      }
+    }
+
+    var deg = parseClockToDegrees(clockStr, preset, controlKey);
+    if (deg === null) return null;
+
+    var clamped = Math.max(-150, Math.min(150, deg));
+    var score = Math.round(((clamped + 150) / 30) * 10) / 10;
+    return (score % 1 === 0 ? String(score) : score.toFixed(1)) + "/10";
+  }
+
+  /**
+   * Resolves a concise, scannable playing tip with sensible fallback if omitted
+   *
+   * @param {Object} preset
+   * @returns {string}
+   */
+  function getPlayingTip(preset) {
+    if (!preset) return "";
+    if (typeof preset.playingTip === "string" && preset.playingTip.trim()) {
+      return preset.playingTip.trim();
+    }
+    var tech1 = preset.techniques && preset.techniques[0] ? preset.techniques[0] : "";
+    var tech2 = preset.techniques && preset.techniques[1] ? preset.techniques[1] : "";
+    var app1 = preset.applications && preset.applications[0] ? preset.applications[0] : "";
+    if (tech1 && tech2) {
+      return "Focus on " + tech1.toLowerCase() + " and " + tech2.toLowerCase() +
+        (app1 ? " — ideal for " + app1.toLowerCase() + "." : ".");
+    }
+    if (tech1) {
+      return "Emphasize " + tech1.toLowerCase() + " with balanced Chikari resonance.";
+    }
+    return "Balance main-string clarity with subtle Chikari sympathetic shimmer.";
+  }
+
+  /**
+   * Resolves recommended onboard Zitar / pre-amp input setup with category-aware fallback
+   *
+   * @param {Object} preset
+   * @returns {{ pickup: string, onboardControls: string, pedals: string }}
+   */
+  function getZitarSetup(preset) {
+    var settings = (preset && preset.settings) || {};
+    var isDrive = settings.overdrive === true;
+    var isReverb = settings.reverb === true;
+    var cat = (preset && preset.category ? preset.category : "").toLowerCase();
+
+    var fallbackPickup = isDrive
+      ? "Magnetic focus (85/15, trim piezo)"
+      : cat.indexOf("atmospheric") !== -1
+        ? "Balanced Neck + Piezo (50/50)"
+        : "Neck + Bridge Piezo (60/40)";
+    var fallbackOnboard = isDrive
+      ? "Vol 8.5/10 · Tone 7/10"
+      : "Vol 8.5/10 · Tone 7.5/10";
+    var fallbackPedals = isDrive
+      ? "Noise gate + light overdrive push"
+      : isReverb
+        ? "Optional optical comp / clean delay"
+        : "Optional fast compressor (dry room)";
+
+    if (!preset || preset.zitarSetup === undefined || preset.zitarSetup === null) {
+      return {
+        pickup: fallbackPickup,
+        onboardControls: fallbackOnboard,
+        pedals: fallbackPedals
+      };
+    }
+
+    if (typeof preset.zitarSetup === "string") {
+      var trimmed = preset.zitarSetup.trim();
+      return {
+        pickup: trimmed || fallbackPickup,
+        onboardControls: fallbackOnboard,
+        pedals: fallbackPedals
+      };
+    }
+
+    if (typeof preset.zitarSetup === "object" && !Array.isArray(preset.zitarSetup)) {
+      return {
+        pickup: typeof preset.zitarSetup.pickup === "string" && preset.zitarSetup.pickup.trim()
+          ? preset.zitarSetup.pickup.trim()
+          : fallbackPickup,
+        onboardControls: typeof preset.zitarSetup.onboardControls === "string" && preset.zitarSetup.onboardControls.trim()
+          ? preset.zitarSetup.onboardControls.trim()
+          : (typeof preset.zitarSetup.onboard === "string" && preset.zitarSetup.onboard.trim()
+            ? preset.zitarSetup.onboard.trim()
+            : fallbackOnboard),
+        pedals: typeof preset.zitarSetup.pedals === "string" && preset.zitarSetup.pedals.trim()
+          ? preset.zitarSetup.pedals.trim()
+          : fallbackPedals
+      };
+    }
+
+    return {
+      pickup: fallbackPickup,
+      onboardControls: fallbackOnboard,
+      pedals: fallbackPedals
+    };
+  }
+
+  /**
+   * Resolves optional audio preview URL on a preset
+   *
+   * @param {Object} preset
+   * @returns {string|null}
+   */
+  function getAudioUrl(preset) {
+    if (!preset || typeof preset.audioUrl !== "string") return null;
+    var trimmed = preset.audioUrl.trim();
+    return trimmed ? trimmed : null;
+  }
+
+  /**
    * Validates raw parsed JSON data according to the Tone Reference Schema.
    *
    * @param {Object} rawData Parsed JSON root object
@@ -280,6 +422,29 @@
         }
         if (!Array.isArray(p.techniques)) {
           errors.push("Preset '" + (p.name || p.id) + "': 'techniques' must be an array.");
+        }
+
+        // Validate optional artist fields if provided
+        if (typeof p.playingTip !== "undefined" && p.playingTip !== null && typeof p.playingTip !== "string") {
+          errors.push("Preset '" + (p.name || p.id) + "': 'playingTip' must be a string.");
+        }
+        if (typeof p.audioUrl !== "undefined" && p.audioUrl !== null && typeof p.audioUrl !== "string") {
+          errors.push("Preset '" + (p.name || p.id) + "': 'audioUrl' must be a string or null.");
+        }
+        if (
+          typeof p.zitarSetup !== "undefined" &&
+          p.zitarSetup !== null &&
+          typeof p.zitarSetup !== "string" &&
+          (typeof p.zitarSetup !== "object" || Array.isArray(p.zitarSetup))
+        ) {
+          errors.push("Preset '" + (p.name || p.id) + "': 'zitarSetup' must be a string or object.");
+        }
+        if (
+          typeof p.numericSettings !== "undefined" &&
+          p.numericSettings !== null &&
+          (typeof p.numericSettings !== "object" || Array.isArray(p.numericSettings))
+        ) {
+          errors.push("Preset '" + (p.name || p.id) + "': 'numericSettings' must be an object.");
         }
 
         if (!p.settings || typeof p.settings !== "object" || Array.isArray(p.settings)) {
@@ -581,7 +746,11 @@
     getPresetById: getPresetById,
     searchPresets: searchPresets,
     parseClockToDegrees: parseClockToDegrees,
+    parseClockToNumeric: parseClockToNumeric,
     parseSingleClock: parseSingleClock,
-    getClockMidpoint: getClockMidpoint
+    getClockMidpoint: getClockMidpoint,
+    getPlayingTip: getPlayingTip,
+    getZitarSetup: getZitarSetup,
+    getAudioUrl: getAudioUrl
   };
 });

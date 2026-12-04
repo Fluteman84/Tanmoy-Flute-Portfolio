@@ -8,6 +8,8 @@ import {
   Mic,
   Minimize2,
   Music,
+  Pause,
+  Play,
   Repeat,
   Search,
   X,
@@ -158,10 +160,16 @@ export function SheetWorkspace() {
   const [musicianFormat, setMusicianFormat] = useState("main-artist");
   const [expandRepeats, setExpandRepeats] = useState(false);
   const [stageMode, setStageMode] = useState(false);
+  const [stageAutoScroll, setStageAutoScroll] = useState(false);
+  const [mobileScrollHidden, setMobileScrollHidden] = useState(false);
+  const [tabFade, setTabFade] = useState({ left: false, right: false });
   const [showNoteTooltip, setShowNoteTooltip] = useState(false);
 
   const songFetchRef = useRef(null);
   const modalInputRef = useRef(null);
+  const tabsScrollRef = useRef(null);
+  const lastScrollYRef = useRef(0);
+  const scrollCooldownUntilRef = useRef(0);
 
   // Load song-index.json dynamically
   useEffect(() => {
@@ -189,32 +197,164 @@ export function SheetWorkspace() {
     return () => songFetchRef.current?.abort();
   }, []);
 
-  // Toggle Stage Mode class on document.body
+  // Toggle Stage Mode & mobile scroll-hidden class on document.body
   useEffect(() => {
     document.body.classList.toggle("sheet-stage-mode", stageMode);
     return () => document.body.classList.remove("sheet-stage-mode");
   }, [stageMode]);
 
-  // Global keyboard shortcuts: Cmd/Ctrl+K opens song search, Escape closes modal or Stage Mode
+  useEffect(() => {
+    document.body.classList.toggle("sheet-mobile-scroll-hidden", mobileScrollHidden);
+    return () => document.body.classList.remove("sheet-mobile-scroll-hidden");
+  }, [mobileScrollHidden]);
+
+  // Mobile scroll-aware header: collapse top chrome on scroll-down, reveal on scroll-up
+  useEffect(() => {
+    lastScrollYRef.current = typeof window !== "undefined" ? window.scrollY : 0;
+
+    const handleScroll = () => {
+      if (window.innerWidth > 768) {
+        if (mobileScrollHidden) setMobileScrollHidden(false);
+        return;
+      }
+
+      const currentY = window.scrollY;
+      if (currentY <= 36) {
+        setMobileScrollHidden(false);
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      const now = performance.now();
+      if (now < scrollCooldownUntilRef.current) {
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      const delta = currentY - lastScrollYRef.current;
+      if (delta > 18 && !mobileScrollHidden) {
+        setMobileScrollHidden(true);
+        scrollCooldownUntilRef.current = now + 260;
+      } else if (delta < -14 && mobileScrollHidden) {
+        setMobileScrollHidden(false);
+        scrollCooldownUntilRef.current = now + 260;
+      }
+      lastScrollYRef.current = currentY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [mobileScrollHidden]);
+
+  // Update mobile horizontal tab scroll fade indicators
+  const updateTabFades = () => {
+    const el = tabsScrollRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 2) {
+      setTabFade({ left: false, right: false });
+      return;
+    }
+    setTabFade({
+      left: el.scrollLeft > 4,
+      right: el.scrollLeft < maxScroll - 4,
+    });
+  };
+
+  useEffect(() => {
+    updateTabFades();
+    window.addEventListener("resize", updateTabFades, { passive: true });
+    return () => window.removeEventListener("resize", updateTabFades);
+  }, [activeSong?.id, musicianFormat]);
+
+  // Lightweight BPM-paced stage auto-scroll
+  const activeBpm = activeSong?.metadata?.bpm;
+  useEffect(() => {
+    if (!stageAutoScroll || !activeSong) return;
+
+    const tempo = Number(activeBpm) || 110;
+    const pxPerSecond = Math.max(10, Math.min(36, (tempo / 120) * 18));
+    let rafId = null;
+    let lastTs = performance.now();
+    let remainder = 0;
+
+    const step = (ts) => {
+      const dt = Math.min(100, ts - lastTs);
+      lastTs = ts;
+      remainder += pxPerSecond * (dt / 1000);
+      const wholePx = Math.floor(remainder);
+      if (wholePx >= 1) {
+        remainder -= wholePx;
+        window.scrollBy(0, wholePx);
+      }
+
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (atBottom) {
+        setStageAutoScroll(false);
+        return;
+      }
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [stageAutoScroll, activeSong, activeBpm]);
+
+  // Global keyboard shortcuts: Cmd/Ctrl+K search, Escape exit, PageUp/PageDown/Arrows for foot pedals
   useEffect(() => {
     const handleKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         if (stageMode) return;
         event.preventDefault();
         setSearchOpen((prev) => !prev);
-      } else if (event.key === "Escape") {
+        return;
+      }
+
+      if (event.key === "Escape") {
         if (searchOpen) {
           setSearchOpen(false);
         } else if (showNoteTooltip) {
           setShowNoteTooltip(false);
         } else if (stageMode) {
           setStageMode(false);
+        } else if (stageAutoScroll) {
+          setStageAutoScroll(false);
         }
+        return;
+      }
+
+      // Hands-free Bluetooth foot-pedal navigation (PageUp/PageDown/ArrowUp/ArrowDown)
+      if (!activeSong || searchOpen) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const tag = event.target?.tagName?.toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || event.target?.isContentEditable) {
+        return;
+      }
+
+      if (event.key === "PageDown") {
+        event.preventDefault();
+        setStageAutoScroll(false);
+        window.scrollBy({ top: Math.round(window.innerHeight * 0.72), behavior: "smooth" });
+      } else if (event.key === "PageUp") {
+        event.preventDefault();
+        setStageAutoScroll(false);
+        window.scrollBy({ top: -Math.round(window.innerHeight * 0.72), behavior: "smooth" });
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setStageAutoScroll(false);
+        window.scrollBy({ top: Math.round(window.innerHeight * 0.35), behavior: "smooth" });
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setStageAutoScroll(false);
+        window.scrollBy({ top: -Math.round(window.innerHeight * 0.35), behavior: "smooth" });
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [searchOpen, stageMode, showNoteTooltip]);
+  }, [activeSong, searchOpen, stageMode, stageAutoScroll, showNoteTooltip]);
 
   // Auto-focus modal search input on open
   useEffect(() => {
@@ -235,6 +375,8 @@ export function SheetWorkspace() {
     setSongError("");
     setSearchOpen(false);
     setShowNoteTooltip(false);
+    setStageAutoScroll(false);
+    setMobileScrollHidden(false);
 
     try {
       const fileUrl = resolveSongFilePath(entry.file);
@@ -351,7 +493,11 @@ export function SheetWorkspace() {
         <main className="sheet-main">
           {/* Sticky Combined Control Ribbon (Metadata + Format Tabs + Stage Toggle) */}
           {activeSong && !songLoading && !songError && (
-            <div className="sheet-sticky-bar">
+            <div
+              className={`sheet-sticky-bar${expandRepeats ? " is-expanded-repeats" : ""}${
+                mobileScrollHidden ? " is-scroll-hidden" : ""
+              }`}
+            >
               <div className="sheet-container sheet-sticky-inner">
                 {/* Condensed Single-Line Metadata Ribbon */}
                 <div className="sheet-meta-ribbon" aria-label="Song metadata">
@@ -390,7 +536,7 @@ export function SheetWorkspace() {
                         aria-expanded={showNoteTooltip}
                         onClick={() => setShowNoteTooltip((v) => !v)}
                       >
-                        <Info size={13} aria-hidden="true" />
+                        <Info size={14} aria-hidden="true" />
                       </button>
                       {showNoteTooltip && (
                         <div className="ribbon-info-popover" role="tooltip">
@@ -401,60 +547,98 @@ export function SheetWorkspace() {
                   )}
                 </div>
 
-                {/* Instrument Tabs + Compact Repeats + Stage Mode */}
+                {/* Instrument Tabs + Compact Repeats + Mobile Auto-Scroll + Stage Mode */}
                 <div className="sheet-controls-cluster">
-                  <nav className="sheet-format-tabs" role="tablist" aria-label="Musician format">
-                    {MUSICIAN_FORMATS.map((fmt) => {
-                      const Icon = FORMAT_ICONS[fmt.id] || Music;
-                      const isActive = musicianFormat === fmt.id;
-                      return (
-                        <button
-                          key={fmt.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={isActive}
-                          className={`sheet-format-tab${isActive ? " is-active" : ""}`}
-                          onClick={() => setMusicianFormat(fmt.id)}
-                        >
-                          <Icon size={13} aria-hidden="true" />
-                          <span>{fmt.label}</span>
-                        </button>
-                      );
-                    })}
-                  </nav>
+                  <div
+                    className={`sheet-format-tabs-wrap${tabFade.left ? " can-scroll-left" : ""}${
+                      tabFade.right ? " can-scroll-right" : ""
+                    }`}
+                  >
+                    <nav
+                      ref={tabsScrollRef}
+                      onScroll={updateTabFades}
+                      className="sheet-format-tabs"
+                      role="tablist"
+                      aria-label="Musician format"
+                    >
+                      {MUSICIAN_FORMATS.map((fmt) => {
+                        const Icon = FORMAT_ICONS[fmt.id] || Music;
+                        const isActive = musicianFormat === fmt.id;
+                        return (
+                          <button
+                            key={fmt.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            className={`sheet-format-tab${isActive ? " is-active" : ""}`}
+                            onClick={() => setMusicianFormat(fmt.id)}
+                          >
+                            <Icon size={13} aria-hidden="true" />
+                            <span>{fmt.label}</span>
+                          </button>
+                        );
+                      })}
+                    </nav>
+                  </div>
 
-                  {hasRepeats && (
+                  <div className="sheet-action-pills">
+                    {hasRepeats && (
+                      <button
+                        type="button"
+                        className={`sheet-utility-btn${expandRepeats ? " is-active" : ""}`}
+                        aria-pressed={expandRepeats}
+                        onClick={() => setExpandRepeats((v) => !v)}
+                        title={expandRepeats ? "Collapse repeat sections into cues" : "Expand full lyrics/content on repeat sections"}
+                      >
+                        <Repeat size={13} aria-hidden="true" />
+                        <span>{expandRepeats ? "Expanded" : "Compact"}</span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
-                      className={`sheet-utility-btn${expandRepeats ? " is-active" : ""}`}
-                      aria-pressed={expandRepeats}
-                      onClick={() => setExpandRepeats((v) => !v)}
-                      title={expandRepeats ? "Collapse repeat sections into cues" : "Expand full lyrics/content on repeat sections"}
+                      className={`sheet-utility-btn sheet-autoscroll-btn${stageAutoScroll ? " is-active" : ""}`}
+                      aria-pressed={stageAutoScroll}
+                      onClick={() => setStageAutoScroll((v) => !v)}
+                      title={
+                        activeBpm
+                          ? `Toggle stage auto-scroll (${activeBpm} BPM)`
+                          : "Toggle stage auto-scroll"
+                      }
                     >
-                      <Repeat size={13} aria-hidden="true" />
-                      <span>{expandRepeats ? "Expanded" : "Compact"}</span>
+                      {stageAutoScroll ? (
+                        <>
+                          <Pause size={13} aria-hidden="true" />
+                          <span>Scrolling</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play size={13} aria-hidden="true" />
+                          <span>Auto-Scroll</span>
+                        </>
+                      )}
                     </button>
-                  )}
 
-                  <button
-                    type="button"
-                    className={`sheet-utility-btn sheet-stage-btn${stageMode ? " is-active" : ""}`}
-                    aria-pressed={stageMode}
-                    onClick={() => setStageMode((v) => !v)}
-                    title={stageMode ? "Exit Stage Mode (Esc)" : "Hide navigation for Stage Mode"}
-                  >
-                    {stageMode ? (
-                      <>
-                        <Minimize2 size={13} aria-hidden="true" />
-                        <span>Exit Stage</span>
-                      </>
-                    ) : (
-                      <>
-                        <Maximize2 size={13} aria-hidden="true" />
-                        <span>Stage</span>
-                      </>
-                    )}
-                  </button>
+                    <button
+                      type="button"
+                      className={`sheet-utility-btn sheet-stage-btn${stageMode ? " is-active" : ""}`}
+                      aria-pressed={stageMode}
+                      onClick={() => setStageMode((v) => !v)}
+                      title={stageMode ? "Exit Stage Mode (Esc)" : "Hide navigation for Stage Mode"}
+                    >
+                      {stageMode ? (
+                        <>
+                          <Minimize2 size={13} aria-hidden="true" />
+                          <span>Exit Stage</span>
+                        </>
+                      ) : (
+                        <>
+                          <Maximize2 size={13} aria-hidden="true" />
+                          <span>Stage</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

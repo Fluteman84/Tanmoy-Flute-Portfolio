@@ -262,7 +262,7 @@ test("14 & 15. Missing content is handled gracefully and invalid JSON/schema err
   }
 });
 
-test("16 & 17. Compact single-shot Artist View layout, multi-column grid, Stage Mode, and mobile breakpoints", () => {
+test("16 & 17. Compact single-shot Artist View layout, mobile <=768px optimizations, Stage Mode, and foot-pedal controls", () => {
   const cssPath = path.join(ROOT, "css/musicians-sheet.css");
   const css = fs.readFileSync(cssPath, "utf8");
   const workspaceCode = fs.readFileSync(path.join(ROOT, "src/tools/sheet-workspace.jsx"), "utf8");
@@ -276,16 +276,29 @@ test("16 & 17. Compact single-shot Artist View layout, multi-column grid, Stage 
   assert.ok(css.includes("grid-template-columns: repeat(3, minmax(0, 1fr))"), "Desktop 3-column sheet grid exists");
   assert.ok(css.includes("grid-template-columns: repeat(2, minmax(0, 1fr))"), "Tablet 2-column grid exists");
   assert.ok(css.includes("@media (max-width: 1079px)"), "Tablet breakpoint exists");
-  assert.ok(css.includes("@media (max-width: 860px)"), "Mobile nav & scrollable tabs breakpoint exists");
-  assert.ok(css.includes("@media (max-width: 680px)"), "Mobile single-column breakpoint exists");
+  assert.ok(css.includes("@media (max-width: 860px)"), "Tablet nav breakpoint exists");
+  assert.ok(css.includes("@media (max-width: 768px)"), "Dedicated mobile <= 768px breakpoint exists");
+  assert.ok(css.includes("@media (max-width: 480px)"), "Small phone breakpoint exists");
   assert.ok(css.includes("line-height: 1.35"), "Tight 1.35 line-height applied");
-  assert.ok(css.includes("overflow-x: auto"), "Mobile horizontal scrollable format tabs supported");
 
-  // Workspace features: Cmd/Ctrl+K search modal, compact repeat cues + expand toggle, Stage Mode
+  // Mobile-specific scoped requirements (<= 768px)
+  assert.ok(css.includes("overflow-x: auto"), "Mobile horizontal scrollable format tabs supported");
+  assert.ok(css.includes("-webkit-overflow-scrolling: touch"), "Touch momentum scrolling enabled");
+  assert.ok(css.includes("can-scroll-right"), "Subtle edge fade indicator styling exists");
+  assert.ok(css.includes("clamp(1rem, 4.2vw, 1.25rem)"), "Responsive mobile lyric sizing applied");
+  assert.ok(css.includes("13px"), "12px-14px horizontal card padding applied on mobile");
+  assert.ok(css.includes("min-width: 36px"), "36px touch target applied to info button on mobile");
+  assert.ok(css.includes("min-height: 36px"), "36px touch target height applied to info button on mobile");
+  assert.ok(css.includes("sheet-mobile-scroll-hidden"), "Scroll-aware mobile header behavior styled");
+
+  // Workspace features: Cmd/Ctrl+K search modal, compact repeats, Stage Mode, BPM auto-scroll, foot pedals
   assert.ok(workspaceCode.includes("sheet-search-modal"), "Search modal exists");
   assert.ok(workspaceCode.includes("sheet-repeat-cue"), "Compact repeat cue card exists");
   assert.ok(workspaceCode.includes("expandRepeats"), "Optional expand repeats toggle exists");
   assert.ok(workspaceCode.includes("stageMode"), "Stage Mode toggle exists");
+  assert.ok(workspaceCode.includes("stageAutoScroll"), "Stage auto-scroll toggle exists");
+  assert.ok(workspaceCode.includes("PageDown") && workspaceCode.includes("PageUp"), "Bluetooth foot-pedal PageDown/PageUp keybindings exist");
+  assert.ok(workspaceCode.includes("ArrowDown") && workspaceCode.includes("ArrowUp"), "Bluetooth foot-pedal ArrowDown/ArrowUp keybindings exist");
 
   assert.equal(/sheet-sidebar|floating-beat-counter|floating-return-live|performance-mode-active/.test(css), false);
 });
@@ -300,25 +313,25 @@ test("18 & 19. No synchronization code, realtime servers, or external backend ca
   const parserCode = fs.readFileSync(path.join(ROOT, "src/lib/song-parser.js"), "utf8");
   const pkgJson = fs.readFileSync(path.join(ROOT, "package.json"), "utf8");
 
-  const forbiddenPatterns = [
+  const sharedForbiddenPatterns = [
     /WebSocket/i,
     /BroadcastChannel/i,
     /SyncEngine/,
     /sync-server/,
-    /requestAnimationFrame/,
     /countIn|count-in/i,
     /metronome/i,
     /beatCounter|beatTick/i,
-    /autoScroll|returnToLive/i,
+    /returnToLive/i,
     /performanceMode/i,
     /ws:\/\//,
     /wss:\/\//,
   ];
 
-  for (const pattern of forbiddenPatterns) {
+  for (const pattern of sharedForbiddenPatterns) {
     assert.equal(pattern.test(workspaceCode), false, `sheet-workspace.jsx must not contain ${pattern}`);
     assert.equal(pattern.test(parserCode), false, `song-parser.js must not contain ${pattern}`);
   }
+  assert.equal(/requestAnimationFrame|autoScroll/i.test(parserCode), false, "song-parser.js must remain pure static JSON parser");
   assert.equal(/sync-server/.test(pkgJson), false, "package.json must not retain sync-server script");
 });
 

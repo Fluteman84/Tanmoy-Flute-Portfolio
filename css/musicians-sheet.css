@@ -238,6 +238,11 @@ body.sheet-stage-mode .sheet-sticky-bar {
   flex-wrap: wrap;
 }
 
+.sheet-format-tabs-wrap,
+.sheet-action-pills {
+  display: contents;
+}
+
 .sheet-format-tabs {
   display: inline-flex;
   align-items: center;
@@ -302,6 +307,11 @@ body.sheet-stage-mode .sheet-sticky-bar {
   border-color: var(--tool-border-gold, rgba(216, 168, 93, 0.45));
   background: rgba(216, 168, 93, 0.16);
   color: var(--tool-gold-bright, #f4d9a9);
+}
+
+/* Auto-scroll control is strictly scoped to mobile (<= 768px) */
+.sheet-utility-btn.sheet-autoscroll-btn {
+  display: none;
 }
 
 /* ── 4. Multi-Column Song Grid & Compact Repeats ─────────────────────────── */
@@ -742,7 +752,7 @@ body.sheet-stage-mode .sheet-sticky-bar {
   }
 }
 
-/* ── Mobile Header & Layout Breakpoint (<= 860px / <= 680px) ─────────────── */
+/* ── Mobile Header & Layout Breakpoints ──────────────────────────────────── */
 @media (max-width: 860px) {
   .sheet-header-divider,
   .sheet-header-badge,
@@ -779,28 +789,193 @@ body.sheet-stage-mode .sheet-sticky-bar {
   }
 }
 
-@media (max-width: 680px) {
-  .sheet-container {
-    width: calc(100% - 1.25rem);
+/* ── Dedicated Mobile Performance & Stage View (<= 768px) ────────────────── */
+@media (max-width: 768px) {
+  body.notes-page.sheet-page .portfolio-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    min-height: 46px;
+    transition: transform 200ms ease;
   }
 
+  body.notes-page.sheet-page .header-inner {
+    min-height: 46px;
+  }
+
+  body.notes-page.sheet-page .wordmark {
+    font-size: 1.32rem;
+    letter-spacing: 0.09em;
+  }
+
+  body.sheet-mobile-scroll-hidden .portfolio-header {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+
+  .sheet-main {
+    padding-top: 46px;
+  }
+
+  body.sheet-stage-mode .sheet-main {
+    padding-top: 0;
+  }
+
+  .sheet-container {
+    width: calc(100% - 1rem);
+  }
+
+  .sheet-sticky-bar {
+    top: 46px;
+    transition: top 200ms ease;
+  }
+
+  body.sheet-mobile-scroll-hidden .sheet-sticky-bar {
+    top: 0;
+  }
+
+  .sheet-sticky-inner {
+    padding-block: 0.35rem;
+    gap: 0.35rem;
+  }
+
+  .sheet-sticky-bar.is-scroll-hidden .sheet-meta-ribbon {
+    display: none;
+  }
+
+  /* Collapse secondary metadata when Stage Mode or Expanded Repeats is active */
+  body.sheet-stage-mode .ribbon-song-artist,
+  body.sheet-stage-mode .ribbon-stats,
+  body.sheet-stage-mode .ribbon-sargam-link,
+  body.sheet-stage-mode .ribbon-pipe,
+  body.sheet-stage-mode .ribbon-sep-dash,
+  .sheet-sticky-bar.is-expanded-repeats .ribbon-song-artist,
+  .sheet-sticky-bar.is-expanded-repeats .ribbon-stats,
+  .sheet-sticky-bar.is-expanded-repeats .ribbon-sargam-link,
+  .sheet-sticky-bar.is-expanded-repeats .ribbon-pipe,
+  .sheet-sticky-bar.is-expanded-repeats .ribbon-sep-dash {
+    display: none;
+  }
+
+  .sheet-meta-ribbon {
+    width: 100%;
+    font-size: 0.76rem;
+    gap: 0.25rem 0.45rem;
+  }
+
+  .ribbon-song-title {
+    font-size: 1.04rem;
+  }
+
+  .ribbon-sargam-link {
+    padding: 0.35rem 0.25rem;
+    margin-right: 0.25rem;
+  }
+
+  .ribbon-info-wrap {
+    margin-left: auto;
+  }
+
+  .ribbon-info-btn {
+    min-width: 36px;
+    min-height: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .ribbon-info-popover {
+    left: auto;
+    right: 0;
+  }
+
+  /* Instrument tabs on full-width horizontally scrollable row with edge fades */
+  .sheet-controls-cluster {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .sheet-format-tabs-wrap {
+    display: block;
+    position: relative;
+    width: 100%;
+  }
+
+  .sheet-format-tabs-wrap.can-scroll-left::before,
+  .sheet-format-tabs-wrap.can-scroll-right::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    width: 24px;
+    pointer-events: none;
+    z-index: 2;
+    border-radius: 8px;
+  }
+
+  .sheet-format-tabs-wrap.can-scroll-left::before {
+    left: 1px;
+    background: linear-gradient(90deg, rgba(6, 12, 17, 0.96), transparent);
+  }
+
+  .sheet-format-tabs-wrap.can-scroll-right::after {
+    right: 1px;
+    background: linear-gradient(270deg, rgba(6, 12, 17, 0.96), transparent);
+  }
+
+  .sheet-format-tabs {
+    display: flex;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.25rem;
+    padding: 0.2rem;
+  }
+
+  .sheet-format-tab {
+    flex: 1 0 auto;
+    justify-content: center;
+    height: 32px;
+    padding: 0 0.52rem;
+    font-size: 0.76rem;
+  }
+
+  .sheet-action-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: 100%;
+  }
+
+  .sheet-utility-btn {
+    flex: 1;
+    justify-content: center;
+    min-height: 32px;
+    font-size: 0.74rem;
+  }
+
+  .sheet-utility-btn.sheet-autoscroll-btn {
+    display: inline-flex;
+  }
+
+  /* Single-column cards & responsive lyric readability */
   .sheet-document {
     grid-template-columns: 1fr;
     gap: 0.5rem;
   }
 
-  .sheet-meta-ribbon {
-    font-size: 0.76rem;
-    gap: 0.35rem 0.45rem;
+  .sheet-section {
+    padding: 0.62rem 13px;
   }
 
-  .ribbon-song-title {
-    font-size: 1.05rem;
-  }
-
-  .sheet-song-option {
-    flex-direction: column;
-    gap: 0.15rem;
+  .sheet-lyric-line {
+    font-size: clamp(1rem, 4.2vw, 1.25rem);
+    line-height: 1.35;
   }
 
   .search-trigger-label {
@@ -808,8 +983,16 @@ body.sheet-stage-mode .sheet-sticky-bar {
   }
 
   .sheet-header-search-trigger {
-    width: 34px;
+    width: 36px;
+    height: 36px;
     padding: 0;
     justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .sheet-song-option {
+    flex-direction: column;
+    gap: 0.15rem;
   }
 }
